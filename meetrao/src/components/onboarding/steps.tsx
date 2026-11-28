@@ -20,33 +20,45 @@ import { bookingLink } from "@/lib/username";
 import Link from "next/link";
 import { copyText } from "@/lib/clipboard";
 import { FeedForm, VideoLinkForm, type FeedView } from "@/components/app/calendar-feed-form";
+import { GoogleCalendarCard, type GoogleView } from "@/components/app/google-calendar-card";
 
 /* ── Step 2 · Calendar ────────────────────────────────────────────────────── */
 
-/* No permission screen any more. Meetrao used to ask Google for access to the
-   host's calendar; now the host pastes their calendar's private feed address
-   (read for busy times only) and their own video link, and every booking
-   email carries a calendar invite. Both are optional here and can be added in
-   Settings later; the last step says what is missing. */
+/* Two ways in. Where Convex offers it (the Google allow-list), connecting
+   Google Calendar comes first: conflicts from free/busy, each booking on the
+   host's calendar with a Meet link and the guest invited. Beside it, and the
+   only option for everyone else, the host pastes their calendar's private feed
+   address (read for busy times only) and their own video link, and every
+   booking email carries a calendar invite. All optional here and can be added
+   in Settings later; the last step says what is missing. */
 export function StepCalendar({
+  google,
+  googleFailure = null,
   feed,
   videoLink,
 }: {
+  google: GoogleView;
+  googleFailure?: string | null;
   feed: FeedView;
   videoLink: string | null;
 }) {
   const router = useRouter();
+  const anything = feed.connected || google.connected;
 
   return (
     <OnboardingCard
-      title="Add your calendar"
-      blurb="Paste your calendar's private address so guests can't book over your other events, and add the video link your video calls should use."
+      title={google.available ? "Connect your calendar" : "Add your calendar"}
+      blurb={
+        google.available
+          ? "Connect Google Calendar so guests can't book over your other events and each booking lands on your calendar with a Meet link. Not on Google? Paste a calendar feed and your video link instead."
+          : "Paste your calendar's private address so guests can't book over your other events, and add the video link your video calls should use."
+      }
       actions={
         <>
           <Button variant="accent" size={38} onClick={() => router.push("/onboarding/3")}>
             Continue
           </Button>
-          {!feed.connected ? (
+          {!anything ? (
             <Button variant="ghost" size={38} onClick={() => router.push("/onboarding/3")}>
               Skip for now
             </Button>
@@ -55,6 +67,15 @@ export function StepCalendar({
       }
     >
       <div className="flex flex-col gap-[18px]">
+        {google.available ? (
+          <>
+            <div className="rounded-[8px] border border-line bg-fill px-[15px] py-[13px]">
+              <GoogleCalendarCard google={google} returnTo="/onboarding/2" failure={googleFailure} />
+            </div>
+            <span className="text-[12.5px] font-semibold text-ink">Or use any calendar</span>
+          </>
+        ) : null}
+
         <FeedForm feed={feed} compact />
 
         <VideoLinkForm initial={videoLink} />
@@ -62,8 +83,9 @@ export function StepCalendar({
         <div className="flex gap-[11px] rounded-[8px] border border-line bg-fill px-[14px] py-[12px]">
           <Icon name="circle-info" weight="solid" size={11} className="mt-[3px] flex-none text-ink-3" />
           <span className="text-[12.5px] leading-[1.6] text-ink-2">
-            Meetrao never asks for access to your calendar. It reads only when you are busy, not what your events
-            are, and each booking reaches your calendar and your guest&rsquo;s as an emailed invite.{" "}
+            {google.available
+              ? "Connecting Google is optional. Without it, Meetrao reads only when you are busy from your feed, not what your events are, and each booking reaches your calendar and your guest\u2019s as an emailed invite. "
+              : "Meetrao never asks for access to your calendar. It reads only when you are busy, not what your events are, and each booking reaches your calendar and your guest\u2019s as an emailed invite. "}
             <Link href="/help#calendar">How this works</Link>.
           </span>
         </div>
@@ -71,7 +93,6 @@ export function StepCalendar({
     </OnboardingCard>
   );
 }
-
 
 /* ── Step 3 · First meeting ───────────────────────────────────────────────── */
 
@@ -252,6 +273,7 @@ export function StepReady({
   openDays,
   firstStart,
   connected,
+  googleConnected = false,
   videoMissing,
 }: {
   username: string;
@@ -261,6 +283,8 @@ export function StepReady({
   firstStart: string;
   /** A calendar feed is saved. */
   connected: boolean;
+  /** Google Calendar is connected and working. */
+  googleConnected?: boolean;
   /** The first meeting is a video call and no video link is saved. */
   videoMissing: boolean;
 }) {
@@ -274,7 +298,9 @@ export function StepReady({
   const summary = [
     { ok: true, text: `${meetingName} · ${duration} min` },
     { ok: true, text: `${openDays} days a week, from ${firstStart}` },
-    { ok: connected, text: connected ? "Calendar feed added" : "No calendar feed yet" },
+    googleConnected
+      ? { ok: true, text: connected ? "Google Calendar connected, plus a calendar feed" : "Google Calendar connected" }
+      : { ok: connected, text: connected ? "Calendar feed added" : "No calendar feed yet" },
     ...(videoMissing ? [{ ok: false, text: "No video link yet" }] : []),
   ];
 
@@ -375,7 +401,7 @@ export function StepReady({
           >
             Add your video link: guests can&rsquo;t book {meetingName} until Meetrao has a call link to send them.
           </Callout>
-        ) : !connected ? (
+        ) : !connected && !googleConnected ? (
           <Callout
             tone="amber"
             align="center"

@@ -7,6 +7,7 @@ import { formatDuration, formatLongDate, formatTime, formatTimeRange } from "@/l
 import { getBusy, getMeetingAvailability, getMeetingOverrides, getPublicHost, getPublicMeeting } from "@/lib/data/public-booking";
 import { noteWithAnswers } from "@/lib/email/booking-mail";
 import { sendBookingNewToGuest, sendBookingNewToHost, type BookingMail } from "@/lib/email/send";
+import { createEventForBooking, googleOutcome } from "@/lib/google/calendar";
 import { convexAnonymous } from "@/lib/convex/server";
 import { convexMessage } from "@/lib/convex/error";
 import { api } from "@/convex/_generated/api";
@@ -151,10 +152,15 @@ async function bookTeam(request: NextRequest, input: z.infer<typeof Body>, start
 
   /* The assigned member is the host of this booking, so the confirmation is
      addressed from them by name. A guest who booked "the sales team" still
-     needs to know who is turning up. The video link, when there is one, was
-     copied onto the booking from that member's settings as it was made. */
-  const meetUrl = row.meet_url ?? null;
-  const hostProfile = await convexAnonymous().query(api.publicBooking.hostForBookingMail, { reference: row.reference });
+     needs to know who is turning up. Fetched alongside the calendar event
+     rather than after it: the two are independent and the event is the slow
+     one. A member with Google Calendar connected gets the event and a fresh
+     Meet link; otherwise the link copied from their settings stands. */
+  const [event, hostProfile] = await Promise.all([
+    createEventForBooking(row.reference),
+    convexAnonymous().query(api.publicBooking.hostForBookingMail, { reference: row.reference }),
+  ]);
+  const { meetUrl, google, calendarWarning } = googleOutcome(event, row.meet_url ?? null);
   const end = new Date(row.ends_at);
   const guestTimezone = input.guestTimezone || team.members[0]?.timezone || "UTC";
   const hostTimezone = team.members.find((m) => m.id === row.host_id)?.timezone ?? guestTimezone;
@@ -179,6 +185,7 @@ async function bookTeam(request: NextRequest, input: z.infer<typeof Body>, start
     endsAt: end,
     sequence: 0,
     otherGuests: (row.invitees ?? []).map((email) => ({ name: email, email })),
+    google,
   };
 
   await Promise.allSettled([
@@ -187,7 +194,7 @@ async function bookTeam(request: NextRequest, input: z.infer<typeof Body>, start
     ...guestMails(mail, row.invitees ?? []),
   ]);
 
-  return NextResponse.json({ reference: row.reference });
+  return NextResponse.json({ reference: row.reference, calendarWarning });
 }
 
 export async function POST(request: NextRequest) {
@@ -294,12 +301,19 @@ export async function POST(request: NextRequest) {
 
   const end = new Date(row.ends_at);
 
-  /* The video link, when there is one, was copied onto the booking from the
-     host's settings as it was made. The host's details are just enough to
-     address the confirmation email, keyed by the booking's own reference. The
-     calendar invitation travels with each email. */
-  const meetUrl = row.meet_url ?? null;
-  const hostProfile = await convexAnonymous().query(api.publicBooking.hostForBookingMail, { reference: row.reference });
+  /* The calendar write comes after the booking exists. If it fails the booking
+     is still real, and the emails carry Meetrao's own invite instead. A host
+     with Google Calendar connected gets the event on their calendar, a fresh
+     Meet link, and Google's invitation to the guest; otherwise the link copied
+     from the host's settings stands and the invite travels with each email.
+
+     The event and the host's mail details are independent, and the event is
+     the slow one (it goes out to Google), so neither waits for the other. */
+  const [event, hostProfile] = await Promise.all([
+    createEventForBooking(row.reference),
+    convexAnonymous().query(api.publicBooking.hostForBookingMail, { reference: row.reference }),
+  ]);
+  const { meetUrl, google, calendarWarning } = googleOutcome(event, row.meet_url ?? null);
 
   const mail: BookingMail = {
     bookingId: row.id,
@@ -321,6 +335,7 @@ export async function POST(request: NextRequest) {
     endsAt: end,
     sequence: 0,
     otherGuests: (row.invitees ?? []).map((email) => ({ name: email, email })),
+    google,
   };
 
   // Mail must never keep a guest waiting on a confirmation screen.
@@ -330,5 +345,5 @@ export async function POST(request: NextRequest) {
     ...guestMails(mail, row.invitees ?? []),
   ]);
 
-  return NextResponse.json({ reference: row.reference });
+  return NextResponse.json({ reference: row.reference, calendarWarning });
 }

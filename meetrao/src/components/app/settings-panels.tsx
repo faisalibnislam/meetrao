@@ -26,6 +26,7 @@ import { LONG_OPTIONS, SHORT_OPTIONS, leadsOf, remindersText } from "@/lib/remin
 import type { NotificationKey, Profile } from "@/lib/types";
 import { UpgradeHint } from "./upgrade";
 import { FeedForm, VideoLinkForm, type FeedView } from "./calendar-feed-form";
+import { GoogleCalendarCard, type GoogleView } from "./google-calendar-card";
 import { bookingLink, isBadStatus, sanitizeUsername, usernameNote, usernameStatus, type UsernameStatus } from "@/lib/username";
 
 const DURATIONS = [
@@ -301,25 +302,51 @@ export function ProfilePanel({ profile }: { profile: Profile }) {
 /* ── Calendar ─────────────────────────────────────────────────────────────── */
 
 export function CalendarPanel({
+  google,
+  googleFailure = null,
   feed,
   videoLink,
   timezoneLabel,
 }: {
+  /** Google Calendar; its card shows only when `google.available`. */
+  google: GoogleView;
+  googleFailure?: string | null;
   feed: FeedView;
   videoLink: string | null;
   /** The host's zone as the timezone menus word it, e.g. "London (GMT+1)". */
   timezoneLabel: string;
 }) {
+  const googleOn = google.connected && !google.needsReconnect;
   return (
     <div className="flex flex-col gap-[15px]">
       <PanelHeading
         title="Calendar"
-        subtitle="Meetrao reads your calendar's busy times so nobody books over them, and every booking email carries a calendar invite."
+        subtitle={
+          google.available
+            ? "Connect Google Calendar so Meetrao checks your busy times and puts each booking on your calendar with a Meet link. Using Outlook or iCloud? Add a calendar feed and your own video link instead."
+            : "Meetrao reads your calendar's busy times so nobody books over them, and every booking email carries a calendar invite."
+        }
       />
+
+      {/* Google first, as the main option, but only where Convex offers it:
+          until Google approves the scopes it is allow-listed, and everyone
+          else sees the feed and saved link exactly as before. */}
+      {google.available ? (
+        <Card className="px-[15px] py-[14px]">
+          <GoogleCalendarCard google={google} returnTo="/settings/calendar" failure={googleFailure} />
+        </Card>
+      ) : null}
 
       <Card className="px-[15px] py-[14px]">
         <div className="flex flex-col gap-[12px]">
-          <span className="text-[13.5px] font-semibold text-ink">Calendar feed</span>
+          <span className="text-[13.5px] font-semibold text-ink">
+            {google.available ? "Calendar feed (Outlook, iCloud or any calendar)" : "Calendar feed"}
+          </span>
+          {google.available ? (
+            <span className="text-[12.5px] leading-[1.55] text-ink-3">
+              Optional with Google connected; busy times from both are combined.
+            </span>
+          ) : null}
           <FeedForm feed={feed} />
         </div>
       </Card>
@@ -327,6 +354,12 @@ export function CalendarPanel({
       <Card className="px-[15px] py-[14px]">
         <div className="flex flex-col gap-[12px]">
           <span className="text-[13.5px] font-semibold text-ink">Video calls</span>
+          {googleOn ? (
+            <span className="text-[12.5px] leading-[1.55] text-ink-3">
+              With Google Calendar connected, each video call gets its own Google Meet link. A link saved here is
+              used only if Google can&rsquo;t make one.
+            </span>
+          ) : null}
           <VideoLinkForm initial={videoLink} />
         </div>
       </Card>

@@ -96,10 +96,11 @@ export function MeetingForm({
    */
   siblings?: SlugHolder[];
   /**
-   * Whether the host has saved a video link. A "Video call" meeting sends
-   * every guest to it, so without one the meeting cannot be booked.
+   * Where a "Video call" meeting sends guests: a fresh Google Meet link per
+   * booking ("google", Google Calendar connected), the host's saved link
+   * ("set"), or nowhere ("missing"), in which case it cannot be booked.
    */
-  videoLink?: "set" | "missing";
+  videoLink?: "set" | "missing" | "google";
   /** The saved meeting's public page, for the Preview link. Null when new. */
   previewHref?: string | null;
 }) {
@@ -450,8 +451,9 @@ export function MeetingForm({
           <div className="flex gap-[11px] rounded-[8px] border border-line bg-fill px-[14px] py-[12px]">
             <Icon name="circle-info" weight="solid" size={11} className="mt-[3px] flex-none text-accent-ink" />
             <span className="text-[12.5px] leading-[1.6] text-ink-2">
-              Guests get your saved video link. You and your guest each receive a calendar invite by email, and
-              moves and cancellations update it.
+              {videoLink === "google"
+                ? "Each booking gets its own Google Meet link. Meetrao puts the event on your Google Calendar and invites your guest to it; moves and cancellations update both sides."
+                : "Guests get your saved video link. You and your guest each receive a calendar invite by email, and moves and cancellations update it."}
             </span>
           </div>
         ) : (
@@ -542,8 +544,9 @@ export function MeetingForm({
           <div className="flex gap-[11px] rounded-[8px] border border-line bg-fill px-[14px] py-[12px]">
             <Icon name="circle-info" weight="solid" size={11} className="mt-[3px] flex-none text-ink-3" />
             <span className="text-[12.5px] leading-[1.6] text-ink-2">
-              Everyone booked into a slot gets the same place and the same video link. Each seat sends you its
-              own invite, so your calendar shows one entry per guest.
+              {videoLink === "google"
+                ? "Everyone booked into a slot shares one Google Calendar event and one Meet link, so your calendar shows the session once. Guests after the first get their invite by email."
+                : "Everyone booked into a slot gets the same place and the same video link. Each seat sends you its own invite, so your calendar shows one entry per guest."}
             </span>
           </div>
         ) : null}

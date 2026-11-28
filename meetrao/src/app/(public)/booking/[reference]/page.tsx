@@ -67,7 +67,7 @@ export default async function ConfirmedPage({
             </h1>
           </div>
           <p className="m-0 text-[13.5px] leading-[1.55] text-ink-2">
-            A confirmation is on its way to {booking.guestEmail}. It carries a calendar invite with the meeting details.
+            A confirmation and a calendar invite are on their way to {booking.guestEmail}.
           </p>
         </div>
 

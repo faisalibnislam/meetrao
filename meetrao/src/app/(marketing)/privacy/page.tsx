@@ -14,24 +14,28 @@ import { OPERATOR_NAME, OPERATOR_SITE, OPERATOR_URL, POSTAL_ADDRESS, SUPPORT_EMA
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What Meetrao collects, why it keeps only busy times from your calendar feed, and what " +
-    "it leaves alone, including the Google Limited Use disclosure.",
+    "What Meetrao collects, how Google user data from the optional Google Calendar connection is " +
+    "used, shared and protected, and our Limited Use disclosure.",
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "27 November 2026";
+const UPDATED = "29 November 2026";
 
 const TOC: TocEntry[] = [
   { id: "p-who", label: "1. Who we are" },
   { id: "p-collect", label: "2. What we collect" },
-  { id: "p-calendar-feed", label: "3. Your calendar feed" },
+  { id: "p-calendar", label: "3. Connecting your calendar" },
+  { id: "p-google-calendar", label: "· Google Calendar (optional)" },
+  { id: "p-calendar-feed", label: "· Calendar feed" },
   { id: "p-invites", label: "· Calendar invites" },
-  { id: "p-google", label: "4. Sign in with Google" },
+  { id: "p-google", label: "4. Google user data" },
   /* Sub-entries, indented in the rail. A verification reviewer should be able
      to reach each disclosure in one click from the top of the page rather
      than by scrolling section 4. */
+  { id: "p-google-scopes", label: "· What each permission is for" },
   { id: "p-google-share", label: "· Who we share it with" },
   { id: "p-google-protect", label: "· How we protect it" },
+  { id: "p-google-keep", label: "· How long we keep it" },
   { id: "p-limited-use", label: "· Google Limited Use" },
   { id: "p-not", label: "5. What we don't do" },
   { id: "p-why", label: "6. Why we use it" },
@@ -47,7 +51,8 @@ const TOC: TocEntry[] = [
 ];
 
 const SHORT_VERSION = [
-  "From your calendar feed we keep only when you are busy: never what your meetings are about.",
+  "From your calendar we use only when you are busy: never what your other meetings are about.",
+  "Connecting Google Calendar is optional. If you do, Meetrao manages only the events it creates for your bookings.",
   "We do not sell your data, or your guests' data, to anyone.",
   "We never use your data or your guests' data to train machine-learning models.",
   "Delete your account and it goes immediately. There is no grace-period copy.",
@@ -55,9 +60,11 @@ const SHORT_VERSION = [
 
 const PURPOSES: [string, string][] = [
   ["Account details", "Signing you in, and keeping your booking link yours."],
+  ["Google Calendar access (if connected)", "Checking free/busy times, and creating, moving and removing the events for your bookings, with a Google Meet link."],
   ["Calendar feed address", "Fetching your calendar's feed so busy times can be found."],
   ["Busy start and end times", "Never offering a time you already have something in."],
-  ["Your video link", "Putting the link you saved on each video booking."],
+  ["Your video link", "Putting the link you saved on each video booking (when Google Calendar is not making a Meet link)."],
+  ["Guest RSVP (if Google is connected)", "Telling you when a guest declines the invitation to a meeting Meetrao created."],
   ["Guest name, email and note", "Confirming the booking, sending both of you the calendar invite, and telling you who is coming."],
   ["Notification preferences", "Sending only the messages you asked for."],
   ["Page views", "Knowing which pages are read and whether the site works on real phones."],
@@ -66,35 +73,38 @@ const PURPOSES: [string, string][] = [
 /**
  * Which providers receive Google user data specifically, and what each one gets.
  *
- * Google user data is now only what Sign in with Google returns: name, email
- * address and profile picture. Deliberately separate from PROCESSORS below.
- * That list answers "who helps run Meetrao"; this one answers the narrower
- * question Google's verification review asks, and the answers differ. Google
- * Analytics is on the first list and must never be on this one.
+ * Google user data is what Sign in with Google returns (name, email address,
+ * profile picture) and, for a host who connects Google Calendar, what the
+ * Calendar API returns: the OAuth tokens, the connected account's email,
+ * free/busy times, the ids and Meet links of the events Meetrao creates, and
+ * the guest's RSVP on those events. Deliberately separate from PROCESSORS
+ * below. That list answers "who helps run Meetrao"; this one answers the
+ * narrower question Google's verification review asks, and the answers
+ * differ. Google Analytics is on the first list and must never be on this one.
  */
 const GOOGLE_DATA_RECIPIENTS: [string, string][] = [
   [
-    "Convex (database and authentication, N. Virginia)",
-    "Stores the name, email address and profile picture from Sign in with Google as part of your account, and runs the sign-in itself. The only provider that holds Google user data at rest.",
+    "Convex (database, authentication and backend functions, N. Virginia, USA)",
+    "Stores your sign-in profile and, if you connect Google Calendar, the OAuth tokens, the connected Google account email, the id and Google Meet link of each event Meetrao created, and your guest's answer to it. Runs every call to Google's APIs. The only provider that holds Google user data at rest, and the only place the tokens exist.",
   ],
   [
-    "Vercel (hosting, functions in Tokyo)",
-    "Processes it in memory while a page is being served, for example showing your name in the dashboard. Stores none of it.",
+    "Vercel (website hosting and functions, Washington, D.C., USA)",
+    "Processes Google user data in memory while a page or booking is served: your name in the dashboard, your free/busy times while it works out which slots to offer, and the Meet link on a confirmation page. Stores none of it, and never receives the tokens.",
   ],
   [
-    "Resend (email, United States)",
-    "Receives your name and email address when an email is sent to you or names you as the host, such as a booking confirmation and its calendar invite.",
+    "Resend (email delivery, United States)",
+    "Receives your name and email address when an email is sent to you or names you as the host, and the Google Meet link of a booking in that booking's confirmation, reminder and change emails. Receives no tokens, busy times or calendar contents.",
   ],
   [
     "Google",
-    "The source. Google confirms who you are when you sign in. Meetrao sends nothing back to your Google account.",
+    "The source, and the destination for your own calendar: Google confirms who you are when you sign in, and if you connect Google Calendar, Meetrao writes the events for your bookings to your calendar, and Google sends your guest the invitation.",
   ],
 ];
 
 const PROCESSORS: [string, string, string][] = [
-  ["Vercel", "Hosting and content delivery", "United States"],
+  ["Vercel", "Hosting, functions and content delivery", "United States"],
   ["Convex", "Database, authentication and file storage", "United States (N. Virginia)"],
-  ["Google", "Sign in with Google, and Google Analytics", "United States"],
+  ["Google", "Sign in with Google, Google Calendar (if you connect it), and Google Analytics", "United States"],
   ["Resend", "Transactional email delivery, including calendar invites", "United States"],
 ];
 
@@ -112,12 +122,9 @@ export default function PrivacyPage() {
         />
 
         <p>
-          <strong>What changed on {UPDATED}:</strong> Meetrao is now operated by {OPERATOR_NAME} in the United
-          States, which is now the data controller (sections 1 and 8).
-        </p>
-        <p>
-          <strong>Also on {UPDATED}:</strong> Google Calendar connection removed; calendar feeds and emailed
-          invites described (section 3).
+          <strong>What changed on {UPDATED}:</strong> Google Calendar is back as an optional connection. Section 3
+          says what it does, and section 4 says exactly which Google user data each permission reaches, who it is
+          shared with, how it is protected and how long it is kept.
         </p>
 
         <div className="mb-[26px] flex flex-col gap-[11px] rounded-[10px] border border-accent-line bg-accent-soft px-[16px] py-[15px]">
@@ -167,6 +174,10 @@ export default function PrivacyPage() {
             send you.
           </li>
           <li>
+            <strong>Your Google Calendar connection</strong>, if you connect one: see{" "}
+            <a href="#p-google-calendar">section 3</a> and <a href="#p-google">section 4</a>.
+          </li>
+          <li>
             <strong>Your calendar feed address</strong>, if you add one, and the busy times taken from it. See{" "}
             <a href="#p-calendar-feed">section 3</a>.
           </li>
@@ -195,8 +206,9 @@ export default function PrivacyPage() {
           how it is used. We handle it on their instructions.
         </p>
         <p>
-          Every booking email carries a calendar invite naming both host and guest, so each can see the
-          other&rsquo;s name and email address in it. That exchange is how the meeting reaches both calendars.
+          Every booking&rsquo;s calendar invitation (sent by Google when the host has Google Calendar connected,
+          otherwise attached to the booking emails) names both host and guest, so each can see the other&rsquo;s
+          name and email address in it. That exchange is how the meeting reaches both calendars.
         </p>
 
         <h3>Automatically, when you visit the website</h3>
@@ -231,10 +243,37 @@ export default function PrivacyPage() {
           <a href="#p-cookies">section 12</a>.
         </p>
 
-        <h2 id="p-calendar-feed">3. Your calendar feed</h2>
+        <h2 id="p-calendar">3. Connecting your calendar</h2>
         <p>
-          Adding a calendar feed is optional. Meetrao works without it; it then blocks only the times already
-          booked through Meetrao. If you add one, here is exactly what happens.
+          Both ways of connecting a calendar are optional, and you may use either, both or neither. Without
+          either, Meetrao blocks only the times already booked through Meetrao.
+        </p>
+
+        <h3 id="p-google-calendar">Google Calendar (optional)</h3>
+        <p>
+          If you connect Google Calendar, you grant Meetrao three Google permissions, and only these:{" "}
+          <strong>calendar.events.owned</strong>, <strong>calendar.freebusy</strong> and{" "}
+          <strong>userinfo.email</strong>. What each one reaches, and what Meetrao does with it, is set out in{" "}
+          <a href="#p-google-scopes">section 4</a>. In short: Meetrao checks when you are busy (free/busy only, not
+          what your events are), puts one event on your primary calendar for each booking with a Google Meet link
+          and your guest invited, moves or removes that event when the booking moves or is cancelled, and checks
+          whether your guest accepted the invitation to that event. It never lists, searches or reads your other
+          events.
+        </p>
+        <p>
+          <strong>How to disconnect.</strong> In Settings, under Calendar. Disconnecting revokes Meetrao&rsquo;s
+          access at Google and deletes the stored tokens straight away. You can also remove Meetrao at any time
+          from your Google Account&rsquo;s permissions page (
+          <a href="https://myaccount.google.com/permissions" rel="noreferrer" target="_blank">
+            myaccount.google.com/permissions
+          </a>
+          ). Events already on your calendar stay there, as yours.
+        </p>
+
+        <h3 id="p-calendar-feed">Calendar feed</h3>
+        <p>
+          The alternative for Outlook, iCloud or any calendar, or if you would rather not connect Google. If you
+          add one, here is exactly what happens.
         </p>
         <p>
           <strong>What you give us.</strong> The private address of a calendar feed in iCal (.ics) format, such
@@ -249,49 +288,79 @@ export default function PrivacyPage() {
         <p>
           <strong>What we keep.</strong> When it is needed, at most every few minutes, Meetrao fetches the feed
           and keeps only the start and end times of busy periods, for a limited window ahead. Event titles,
-          descriptions, attendees and locations are discarded as the feed is read and are never stored. The feed
-          is read only; Meetrao never writes to your calendar.
+          descriptions, attendees and locations are discarded as the feed is read and are never stored. A feed is
+          read only: Meetrao never writes to your calendar through it.
         </p>
         <p>
           <strong>How to remove it.</strong> In Settings. Removing the feed deletes the address and the busy times
           kept from it. To cut off the address everywhere, you can also reset or stop publishing it in your
           calendar&rsquo;s own settings.
         </p>
+
+        <h3 id="p-invites">Calendar invites</h3>
         <p>
-          <strong>Earlier Google Calendar connections.</strong> Meetrao used to connect to Google Calendar
-          directly. That connection has been removed: access granted by earlier connections has been revoked with
-          Google and the stored tokens deleted. Meetrao no longer requests any Google Calendar permission.
+          Every booking reaches both calendars as an invitation. When the host has Google Calendar connected,
+          Google sends it: the event Meetrao creates on the host&rsquo;s calendar names the guest as an attendee,
+          and Google emails them the invitation, its updates and its cancellation. Otherwise, each booking email,
+          to the host and to the guest, includes a standard calendar invite (an .ics file) so the calendar app can
+          add the meeting. Either way the invitation contains the meeting details sent to the participants: the
+          meeting name, the time, the host&rsquo;s and guest&rsquo;s names and email addresses, and the location
+          or video link. A reschedule sends an updated invitation and a cancellation sends one that removes the
+          meeting.
         </p>
 
-        <h3 id="p-invites">Calendar invites by email</h3>
+        <h2 id="p-google">4. Google user data</h2>
         <p>
-          Each booking email, to the host and to the guest, includes a standard calendar invite (an .ics file) so
-          your calendar app can add the meeting. The invite contains the meeting details sent to the
-          participants: the meeting name, the time, the host&rsquo;s and guest&rsquo;s names and email addresses,
-          and the location or video link. A reschedule sends an updated
-          invite and a cancellation sends one that removes the meeting.
+          &ldquo;Google user data&rdquo; here means what Meetrao receives from your Google Account through
+          Google&rsquo;s APIs: from Sign in with Google, if you sign in that way, and from Google Calendar, if you
+          connect it. Both are optional, and each is described below in full.
         </p>
 
-        <h2 id="p-google">4. Sign in with Google</h2>
+        <h3 id="p-google-scopes">What each permission is for</h3>
         <p>
-          Signing in with Google is optional; an email address and password work too. If you use it, Meetrao
-          asks Google only for the basic profile scopes <strong>openid</strong>, <strong>email</strong> and{" "}
-          <strong>profile</strong>: your name, email address and profile picture. They are used to create your
-          Meetrao account and sign you in, and for nothing else. Signing in with Google gives Meetrao no access to
-          your calendar, your email or anything else in your Google account. In this policy, that sign-in data is
-          the only Google user data we hold.
+          <strong>Sign in with Google</strong> asks only for the basic profile scopes <strong>openid</strong>,{" "}
+          <strong>email</strong> and <strong>profile</strong>: your name, email address and profile picture. They
+          are used to create your Meetrao account and sign you in, and for nothing else. Signing in with Google
+          gives Meetrao no access to your calendar, your email or anything else in your Google account.
         </p>
-
-        {/* ── the disclosures Google's reviewer checks for by name ──────────
-            The same facts are in section 7 and section 11, about "your data"
-            in general. A reviewer works a checklist against the phrase
-            "Google user data", so they are restated here in those words.
-            Duplication is the point; do not "tidy" these away. */}
+        <p>
+          <strong>Google Calendar</strong>, if you connect it, asks for exactly three permissions:
+        </p>
+        <ul>
+          <li>
+            <strong>calendar.events.owned</strong> (Google describes it as seeing, creating, changing and deleting
+            events on Google calendars you own). Meetrao uses it on your primary calendar only, and only for
+            events it creates itself: one event per booking, with the meeting name, the guest&rsquo;s name, the
+            time, the guest&rsquo;s note, the guest (and anyone they added) as attendees, and a Google Meet
+            conference. It moves that event when the booking is rescheduled, deletes it when the booking is
+            cancelled, and reads back only that event&rsquo;s attendee list (email addresses and whether each
+            accepted or declined) to tell you if a guest declines and to know who Google will notify. It never
+            lists, searches or opens any other event on your calendar.
+          </li>
+          <li>
+            <strong>calendar.freebusy</strong> (seeing when you are free or busy). Meetrao asks for the busy
+            periods on your primary calendar for the dates a guest is looking at, and uses the start and end
+            times to hide slots you already have something in. It receives no titles, descriptions, attendees or
+            locations, and it does not store the busy times: they are used for that request and discarded.
+          </li>
+          <li>
+            <strong>userinfo.email</strong> (your Google account&rsquo;s email address). Stored so Settings can
+            show which Google account is connected.
+          </li>
+        </ul>
+        <p>
+          Meetrao stores, with your bookings, the id of each event it created and its Google Meet link (which is
+          sent to your guest, as the point of a video booking), and your guest&rsquo;s answer to the invitation.
+          The OAuth access and refresh tokens that let Meetrao make these calls are stored as described under{" "}
+          <a href="#p-google-protect">how we protect Google user data</a>.
+        </p>
 
         <h3 id="p-google-share">Who we share Google user data with</h3>
         <p>
-          Only the providers below, and only for the purpose named. Each is bound by contract to use it solely
-          to provide that service to us, and none may use it for their own purposes.
+          Google user data is shared, transferred or disclosed only to the providers below, and only for the
+          purpose named. Each is bound by contract to use it solely to provide that service to us, and none may
+          use it for their own purposes. Your guests see what a booking shows them (your name, and the event,
+          invitation and Google Meet link for the meeting they booked), because that is the meeting.
         </p>
         <div className="mb-[16px] flex flex-col gap-[1px] overflow-hidden rounded-[10px] border border-line bg-line">
           {GOOGLE_DATA_RECIPIENTS.map(([name, receives]) => (
@@ -317,16 +386,25 @@ export default function PrivacyPage() {
             Meetrao to its database, uses TLS. The site is served over HTTPS only.
           </li>
           <li>
-            <strong>Encrypted at rest.</strong> Our database provider encrypts stored data at rest with AES-256.
+            <strong>Encrypted at rest.</strong> Our database provider encrypts stored data at rest with AES-256,
+            including the Google Calendar tokens.
           </li>
           <li>
-            <strong>Reachable only through your own session.</strong> Account data is read through
+            <strong>Tokens never leave the backend.</strong> The Google Calendar access and refresh tokens are
+            stored only in our Convex database and used only there, by internal database functions that no
+            browser or app can call. They are never sent to any browser (yours included), never returned by any
+            function, never written to logs and never given to another provider.
+          </li>
+          <li>
+            <strong>Reachable only through your own session.</strong> Account and connection data is read through
             internal database functions and authorised against the signed-in account, so one person&rsquo;s
-            details are not reachable from another&rsquo;s session.
+            details are not reachable from another&rsquo;s session. Busy-time lookups are accepted only from our
+            own server.
           </li>
           <li>
-            <strong>The least data we can hold.</strong> Name, email address and profile picture, and nothing
-            more from Google.
+            <strong>The least data we can hold.</strong> The narrowest permissions that can do the job (events on
+            calendars you own, not every calendar you can edit; free/busy, not event details), and nothing kept
+            from them beyond what is listed in this section.
           </li>
           <li>
             <strong>Human access.</strong> Production data can be reached only by authorised {OPERATOR_NAME}
@@ -334,9 +412,28 @@ export default function PrivacyPage() {
             fault.
           </li>
           <li>
+            <strong>Revoked, not just forgotten.</strong> Disconnecting Google Calendar, or deleting your account,
+            revokes Meetrao&rsquo;s access at Google and deletes the stored tokens. You can also revoke it yourself
+            from your Google Account at any time.
+          </li>
+          <li>
             <strong>Deleted with your account.</strong> There is no grace-period copy and no backup that outlives
             it beyond the short rotation window in section 9.
           </li>
+        </ul>
+
+        <h3 id="p-google-keep">How long we keep Google user data</h3>
+        <ul>
+          <li>Free/busy times: not kept. Used for the request that asked and then discarded.</li>
+          <li>
+            Google Calendar tokens and the connected account email: until you disconnect Google Calendar or delete
+            your account, whichever is first.
+          </li>
+          <li>
+            Event ids, Google Meet links and guest answers: with the booking they belong to, until that booking or
+            your account is deleted. Disconnecting stops Meetrao reading or changing those events.
+          </li>
+          <li>Sign-in profile (name, email, picture): with your account, until it is deleted.</li>
         </ul>
 
         <h3 id="p-limited-use">Google Limited Use</h3>
@@ -350,7 +447,11 @@ export default function PrivacyPage() {
         </p>
         <p>In plain terms, and specifically:</p>
         <ul>
-          <li>we use Google user data only to sign you in and run your account;</li>
+          <li>
+            we use Google user data only to sign you in and run your account and, if you connect Google Calendar,
+            to check when you are busy and manage the events for your own bookings, features you can see and
+            control in Settings;
+          </li>
           <li>we do not transfer it to anyone except as needed to provide those features, for security, or where the law requires it;</li>
           <li>we do not use it for advertising, and we do not sell it;</li>
           <li>
@@ -363,8 +464,11 @@ export default function PrivacyPage() {
         <h2 id="p-not">5. What we don&rsquo;t do</h2>
         <ul>
           <li>We do not sell your data, or your guests&rsquo; data, to anyone.</li>
-          <li>We do not store the contents of your calendar events, only busy times.</li>
-          <li>We do not write to your calendar.</li>
+          <li>We do not read or store the contents of your other calendar events.</li>
+          <li>
+            We write to your calendar only if you connect Google Calendar, and then only the events for your
+            bookings.
+          </li>
           <li>We do not use your data or your guests&rsquo; data to train machine-learning models.</li>
           <li>We do not run advertising or share data with ad networks.</li>
           <li>We do not email your guests marketing. They hear from us only about the booking they made.</li>
@@ -382,7 +486,7 @@ export default function PrivacyPage() {
         <p>
           If you are in the EU or UK, our legal bases are: performing our contract with you (running the service,
           sending booking emails); legitimate interests (keeping the service secure, and counting page views in a
-          way that cannot identify anyone); your consent (adding a calendar feed, Google Analytics, marketing
+          way that cannot identify anyone); your consent (connecting Google Calendar, adding a calendar feed, Google Analytics, marketing
           email); and legal obligation where one applies. You can withdraw a consent at any time without
           affecting what was done before you did.
         </p>
@@ -435,13 +539,16 @@ export default function PrivacyPage() {
         <p>
           While your account is open, we keep your data so the service works. When your account is deleted (by
           you, or by us for a breach of the terms), we delete it immediately. Profile, booking link, meetings,
-          availability, booking history, your calendar feed address and its busy times all go. We do not keep a grace-period copy, so export
+          availability, booking history, your calendar feed address and its busy times, and your Google Calendar
+          connection (revoked at Google) all go. We do not keep a grace-period copy, so export
           anything you want to keep first.
         </p>
         <p>
           Busy times from your calendar feed are kept only for a limited window ahead and replaced on each
           refresh. Removing the feed deletes the address and those busy times at once, which does not require
-          deleting your account. Page-view records are deleted automatically after 400 days.
+          deleting your account. What is kept from Google Calendar, and for how long, is listed under{" "}
+          <a href="#p-google-keep">how long we keep Google user data</a>. Page-view records are deleted
+          automatically after 400 days.
         </p>
         <p>
           Two caveats, both narrow. Encrypted backups may hold deleted data for a short window before they rotate
@@ -457,7 +564,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Some of it you can do yourself: edit your profile in Settings, change your notification preferences,
-          remove your calendar feed, or delete your account outright.
+          disconnect Google Calendar, remove your calendar feed, or delete your account outright.
         </p>
         <p>
           <strong>If you are in the EU or UK</strong>, you also have the right to object to processing, to
@@ -477,7 +584,8 @@ export default function PrivacyPage() {
         <h2 id="p-security">11. Security</h2>
         <p>
           Traffic is encrypted in transit with TLS, and our database provider encrypts its storage at rest.
-          Passwords are hashed and never stored readably. Your calendar feed address is readable only by
+          Passwords are hashed and never stored readably. Your Google Calendar tokens and your calendar feed
+          address are readable only by
           internal database functions that no client can call, and is never returned to any browser in full,
           including yours. Every request is authorised against the signed-in account before it
           reads a single row, so one person&rsquo;s bookings are not reachable from another&rsquo;s session.

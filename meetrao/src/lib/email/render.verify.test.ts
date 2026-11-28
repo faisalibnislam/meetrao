@@ -1,4 +1,6 @@
 import { describe, expect, it, vi, beforeAll } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { POSTAL_ADDRESS } from "@/lib/contact";
 
 /* Renders every template in src/emails through the real senders, with the
@@ -160,5 +162,69 @@ describe("every transactional email renders", () => {
     const marketing = sent.filter((e) => JSON.stringify(e.headers ?? {}).includes("List-Unsubscribe"));
     expect(marketing).toHaveLength(1);
     expect(marketing[0].subject).toContain("Welcome");
+  });
+});
+
+/* With Google Calendar connected, Google puts the booking on the host's
+   calendar and sends the guest the invitation, its updates and its
+   cancellation. Meetrao's own .ics would then put the meeting on calendars a
+   second time, under another UID, so it is left off whoever Google already
+   told. Every other case keeps its .ics. */
+describe("the .ics is skipped where Google Calendar already sent the invite", () => {
+  const byGoogle = { ...mail, google: { host: true, guests: true } };
+  const seat = { ...mail, google: { host: true, guests: false } };
+
+  it("leaves it off both sides when Google created, moved or removed the event", async () => {
+    const m = await import("./send");
+    expect(m.inviteAttachment(byGoogle, "host", "REQUEST")).toBeUndefined();
+    expect(m.inviteAttachment(byGoogle, "guest", "REQUEST")).toBeUndefined();
+    expect(m.inviteAttachment(byGoogle, "guest", "CANCEL")).toBeUndefined();
+  });
+
+  /* A seat joining a group's existing event is not added as an attendee, so
+     Google never invites that guest: they still need Meetrao's. */
+  it("keeps it for a guest Google did not invite", async () => {
+    const m = await import("./send");
+    expect(m.inviteAttachment(seat, "host", "REQUEST")).toBeUndefined();
+    expect(m.inviteAttachment(seat, "guest", "REQUEST")?.ics).toContain("METHOD:REQUEST");
+  });
+
+  it("keeps it when Google did nothing (no connection, or Google refused)", async () => {
+    const m = await import("./send");
+    expect(m.inviteAttachment(mail, "host", "REQUEST")?.ics).toContain("UID:MR-7K2P-4QX9@meetrao.com");
+    expect(m.inviteAttachment(mail, "guest", "CANCEL")?.ics).toContain("METHOD:CANCEL");
+  });
+
+  it("sends the email itself either way, saying where the calendar entry comes from", async () => {
+    const m = await import("./send");
+    sent.length = 0;
+    await m.sendBookingNewToGuest(byGoogle);
+    await m.sendBookingNewToHost(byGoogle, profile);
+    await m.sendRescheduled({ ...moved, google: { host: true, guests: true } }, "guest", null);
+    await m.sendCancellationToGuest({ ...cancellation, google: { host: true, guests: true } });
+    expect(sent).toHaveLength(4);
+    for (const e of sent) {
+      expect(e.attachments ?? [], `an .ics on "${e.subject}" duplicates Google's invite`).toHaveLength(0);
+      expect(e.html).toContain("Google Calendar");
+      expect(e.html).not.toMatch(/\{\{/);
+    }
+    expect(m.calendarNote(mail, "guest", "new")).toContain("attached");
+    expect(m.calendarNote(byGoogle, "guest", "new")).toContain("Google Calendar is sending you the invitation");
+  });
+
+  it("is decided for every sender, not just some", () => {
+    const src = readFileSync(path.join(process.cwd(), "src", "lib", "email", "send.ts"), "utf8");
+    expect(src.match(/invite: inviteAttachment\(/g) ?? []).toHaveLength(5);
+    expect(src).not.toMatch(/invite: \{ method:/);
+  });
+
+  it("routes every booking path's Google outcome into the mail", () => {
+    const r = (p: string) => readFileSync(path.join(process.cwd(), "src", p), "utf8");
+    expect(r("app/api/bookings/route.ts").match(/^\s+google,$/gm) ?? []).toHaveLength(2);
+    expect(r("app/api/bookings/reschedule/route.ts")).toContain("google };");
+    expect(r("lib/actions/guest-cancel.ts")).toContain("cancellationMail(booking, host, \"guest\"), google }");
+    expect(r("lib/booking/host-changes.ts")).toContain("otherGuests: invitees, google }");
+    expect(r("lib/booking/host-changes.ts")).toContain("otherGuests: others, google }");
+    expect(r("lib/actions/schedule.ts")).toMatch(/otherGuests: invitees,\s+google,/);
   });
 });

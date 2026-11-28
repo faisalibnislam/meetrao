@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/data/session";
+import { disconnectOwn } from "@/lib/google/connection";
 import { convexServer } from "@/lib/convex/server";
 import { convexMessage } from "@/lib/convex/error";
 import { api } from "@/convex/_generated/api";
@@ -126,7 +127,19 @@ export async function changePassword(input: {
   return {};
 }
 
-/* ── calendar feed and video link ────────────────────────────────────────── */
+/* ── Google Calendar, calendar feed and video link ───────────────────────── */
+
+/** Revokes the grant at Google and deletes the stored tokens (in Convex). */
+export async function disconnectGoogleCalendar(): Promise<SettingsResult> {
+  await requireSession();
+  const r = await disconnectOwn();
+  // Revalidate either way: on failure the card must keep showing "Connected",
+  // which is the truth, rather than a stale optimistic state.
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/meetings");
+  return r.ok ? {} : { error: r.error ?? "Google Calendar could not be disconnected." };
+}
 
 export async function saveCalendarFeed(url: string): Promise<SettingsResult & { hint?: string }> {
   await requireSession();

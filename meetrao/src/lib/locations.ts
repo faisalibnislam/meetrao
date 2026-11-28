@@ -6,10 +6,10 @@
    src/lib/locations.test.ts, exactly as the timezone list is.
 
    "google_meet" is the default and was the only kind at first; every meeting
-   written before the others existed holds it. The NAME is historical: it now
-   means "Video call", using the link the host saved in Settings (Meetrao no
-   longer creates Google Meet links). The stored value stays as it is, so no
-   meeting or booking needed rewriting.
+   written before the others existed holds it. It means "Video call": a fresh
+   Google Meet link per booking when the host has Google Calendar connected,
+   otherwise the link the host saved in Settings. The stored value stays as it
+   is, so no meeting or booking needed rewriting.
    ───────────────────────────────────────────────────────────────────────────── */
 
 export const LOCATION_KINDS = ["google_meet", "phone", "in_person", "custom"] as const;
@@ -19,7 +19,7 @@ export function isLocationKind(value: string): value is LocationKind {
   return (LOCATION_KINDS as readonly string[]).includes(value);
 }
 
-/** A video call uses the host's saved link; the rest carry their own detail. */
+/** A video call gets a Meet link (Google connected) or the host's saved link; the rest carry their own detail. */
 export function usesVideoLink(kind: string): boolean {
   return kind === "google_meet";
 }
@@ -37,7 +37,7 @@ export function whereText(kind: string, detail: string, meetUrl: string | null):
 
 /** What the host picks from, in the order the form offers them. */
 export const LOCATION_OPTIONS: { value: LocationKind; label: string; hint: string }[] = [
-  { value: "google_meet", label: "Video call", hint: "Guests get your video link from Settings." },
+  { value: "google_meet", label: "Video call", hint: "A Google Meet link if Google Calendar is connected, otherwise your video link from Settings." },
   { value: "phone", label: "Phone call", hint: "Give the number, or say who calls whom." },
   { value: "in_person", label: "In person", hint: "The address guests should come to." },
   { value: "custom", label: "Something else", hint: "Zoom, Teams, a note: whatever you tell guests." },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppScreen } from "@/components/app/app-screen";
 import { MeetingForm } from "@/components/app/meeting-form";
+import { googleReady, googleStatus } from "@/lib/google/connection";
 import { requireOnboardedSession } from "@/lib/data/session";
 import { scheduleOptions } from "@/lib/data/schedules";
 import { convexServer } from "@/lib/convex/server";
@@ -24,12 +25,13 @@ export default async function EditMeetingPage({ params }: { params: Promise<{ id
   // the other inside the JSX. So are the host's other meetings (for the Link
   // field's "taken"), the workspaces (for its address) and the calendar
   // connection (for the Meet warning).
-  const [data, pro, schedules, meetings, choices] = await Promise.all([
+  const [data, pro, schedules, meetings, choices, google] = await Promise.all([
     convex.query(api.meetingTypes.getOwn, { id }),
     isProNow(),
     scheduleOptions(profile.id),
     ownMeetings(),
     contextChoices(),
+    googleStatus(),
   ]);
 
   if (!data) notFound();
@@ -49,7 +51,7 @@ export default async function EditMeetingPage({ params }: { params: Promise<{ id
         linkPrefix={prefix}
         previewHref={`${previewBase}/${meeting.slug}`}
         siblings={meetings.map((m) => ({ id: m.id, name: m.name, slug: m.slug, previous_slugs: m.previous_slugs ?? [] }))}
-        videoLink={profile.video_link ? "set" : "missing"}
+        videoLink={googleReady(google) ? "google" : profile.video_link ? "set" : "missing"}
         initial={{
           id: meeting.id,
           name: meeting.name,

@@ -85,7 +85,7 @@ export function ScheduleForm({
         tone: result.calendarWarning ? "warn" : "ok",
         title: result.calendarWarning ? "Scheduled, without the calendar" : "Meeting scheduled",
         text: result.calendarWarning
-          ? "Invitations were emailed, but something went wrong."
+          ? "Invitations were emailed, but Google Calendar did not take the event."
           : `${filled} ${filled === 1 ? "person has" : "people have"} been invited.`,
       });
       router.push("/bookings");

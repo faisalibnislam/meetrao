@@ -14,6 +14,8 @@ import {
 import { signOut } from "@/lib/actions/auth";
 import { requireOnboardedSession } from "@/lib/data/session";
 import { feedStatus } from "@/lib/calendar/feed";
+import { googleStatus } from "@/lib/google/connection";
+import { GOOGLE_FAILURES } from "@/lib/google/failures";
 import { timezoneLabel } from "@/lib/timezones";
 import { TeamPanel } from "@/components/app/team-panel";
 import { TeamPitch } from "@/components/app/team-pitch";
@@ -44,6 +46,7 @@ export default async function SettingsPage({
   const { tab: segments } = await params;
   const query = await searchParams;
   const welcome = typeof query.welcome === "string" ? query.welcome : undefined;
+  const calendar = typeof query.calendar === "string" ? query.calendar : undefined;
 
   /* A tab that has moved, sent to its new address with the query string
      intact. Before the session check on purpose: somebody signed out who
@@ -116,7 +119,10 @@ export default async function SettingsPage({
 
           {tab === "calendar" ? (
             <CalendarPanel
-              feed={await feedStatus()}
+              {...(await calendarPanelData())}
+              googleFailure={
+                calendar && calendar !== "connected" ? (GOOGLE_FAILURES[calendar] ?? GOOGLE_FAILURES.failed) : null
+              }
               videoLink={session.profile.video_link ?? null}
               timezoneLabel={timezoneLabel(session.profile.timezone)}
             />
@@ -134,4 +140,10 @@ export default async function SettingsPage({
       </div>
     </AppScreen>
   );
+}
+
+/* Google's state and the feed's at once: neither depends on the other. */
+async function calendarPanelData() {
+  const [google, feed] = await Promise.all([googleStatus(), feedStatus()]);
+  return { google, feed };
 }

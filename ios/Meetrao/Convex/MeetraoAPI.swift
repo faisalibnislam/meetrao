@@ -232,8 +232,9 @@ struct MeetraoAPI {
 
     // MARK: Account
 
-    /// Meetrao no longer holds Google Calendar tokens, so there is nothing to
-    /// revoke first; deleting the profile removes the calendar feed with it.
+    /// Deleting the profile removes the calendar feed with it, and Convex
+    /// revokes any Google Calendar grant at Google itself (admin.purgeAccount
+    /// schedules google.revokeFor), so there is nothing to call first.
     func deleteAccount(userID: String) async throws {
         _ = userID
         try await run("profiles:deleteOwnAccount")

@@ -18,12 +18,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-const UPDATED = "27 November 2026";
+const UPDATED = "29 November 2026";
 
 const TOC: TocEntry[] = [
   { id: "t-who", label: "1. Who we are" },
   { id: "t-account", label: "2. Your account" },
-  { id: "t-google", label: "3. Your calendar feed and video link" },
+  { id: "t-google", label: "3. Your calendar and video link" },
   { id: "t-use", label: "4. Acceptable use" },
   { id: "t-price", label: "5. What it costs" },
   { id: "t-ip", label: "6. Who owns what" },
@@ -48,12 +48,12 @@ export default function TermsPage() {
         />
 
         <p>
-          <strong>What changed on {UPDATED}:</strong> Meetrao is now operated by {OPERATOR_NAME}, a company in
-          Virginia, USA. These terms now name it as the operator, and Virginia law now governs them (section 11).
+          <strong>What changed on {UPDATED}:</strong> the optional Google Calendar connection is described again,
+          beside calendar feeds and your own video link (section 3).
         </p>
         <p>
-          <strong>Also on {UPDATED}:</strong> Google Calendar connection removed; calendar feeds, your own video
-          link and emailed invites described (section 3).
+          <strong>Earlier, on 27 November 2026:</strong> Meetrao is operated by {OPERATOR_NAME}, a company in
+          Virginia, USA, and Virginia law governs these terms (section 11).
         </p>
 
         <p>
@@ -97,24 +97,34 @@ export default function TermsPage() {
           allowed to accept these terms on their behalf.
         </p>
 
-        <h2 id="t-google">3. Your calendar feed and video link</h2>
+        <h2 id="t-google">3. Your calendar and video link</h2>
         <p>
-          Adding a calendar feed is optional. Without it Meetrao still works, but it can only avoid times already
-          booked through Meetrao, so it will offer every other time your availability allows.
+          Connecting a calendar is optional, and there are two ways: connecting Google Calendar, where it is
+          offered to your account, or adding a calendar feed. Without either Meetrao still works, but it can only
+          avoid times already booked through Meetrao, so it will offer every other time your availability allows.
+        </p>
+        <p>
+          If you connect Google Calendar, you authorise Meetrao to see when you are free or busy and to create,
+          move and remove the events for your bookings on your primary calendar, each with a Google Meet link,
+          inviting your guest. Google&rsquo;s own terms apply to your Google account and to Google Meet. You can
+          disconnect at any time from Settings, which revokes the access at Google. The{" "}
+          <Link href="/privacy#p-google">Privacy Policy</Link> sets out exactly which Google user data this
+          reaches and what we do with it.
         </p>
         <p>
           If you add one, you give us the private address of a calendar feed that you are entitled to share, and
           permission to fetch it to find the times you are busy. We keep only those busy times, not what your
-          events are about, and we never write to your calendar. The{" "}
+          events are about, and a feed never lets us write to your calendar. The{" "}
           <Link href="/privacy#p-calendar-feed">Privacy Policy</Link> sets out exactly what we keep and for how
           long. Feeds are published by your calendar provider and can be slow to update, so a new event may not
           block a time straight away. You can remove the feed at any time from Settings.
         </p>
         <p>
-          Video meetings use the meeting link you save. You are responsible for that link and for the service
-          behind it, which is governed by its provider&rsquo;s own terms. Meetrao sends each booking to you and
-          your guest as a standard calendar invite by email; whether and how it appears in a calendar depends
-          on the calendar app each of you uses.
+          With Google Calendar connected, each video meeting gets its own Google Meet link and Google sends your
+          guest the invitation. Otherwise video meetings use the meeting link you save, and Meetrao sends each
+          booking to you and your guest as a standard calendar invite by email. You are responsible for a link you
+          save and for the service behind it, which is governed by its provider&rsquo;s own terms. Whether and how
+          a booking appears in a calendar depends on the calendar app each of you uses.
         </p>
 
         <h2 id="t-use">4. Acceptable use</h2>
@@ -200,7 +210,7 @@ export default function TermsPage() {
         <p>
           Meetrao is provided as it is, without warranties of any kind, express or implied, to the fullest extent
           the law allows. We work to keep it accurate and available, but we cannot promise it will never be down,
-          never show a wrong time, or never miss a conflict, particularly when the cause is a calendar feed that is late or unreachable,
+          never show a wrong time, or never miss a conflict, particularly when the cause is a calendar (Google Calendar or a feed) that is late or unreachable,
           your calendar settings, or an email that does not arrive.
         </p>
         <p>

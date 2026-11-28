@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/data/session";
+import { googleReady, googleStatus } from "@/lib/google/connection";
 import { convexServer } from "@/lib/convex/server";
 import { convexMessage } from "@/lib/convex/error";
 import { api } from "@/convex/_generated/api";
@@ -87,8 +88,10 @@ export async function saveMeeting(input: MeetingInput): Promise<MeetingResult> {
 
   /* A video call sends guests to the host's saved link. Without one the
      meeting could never be booked, so it is not saved as one either. */
-  if (usesVideoLink(input.location ?? "google_meet") && !session.profile.video_link) {
-    return { error: "Add your video link in Settings, under Calendar, or pick another location." };
+  if (usesVideoLink(input.location ?? "google_meet") && !session.profile.video_link && !googleReady(await googleStatus())) {
+    return {
+      error: "Add your video link in Settings, under Calendar (or connect Google Calendar there), or pick another location.",
+    };
   }
 
   const payload = {
