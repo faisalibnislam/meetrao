@@ -2,15 +2,18 @@
 
 > Read this first if you are a Claude (or any agent) picking this project up, on this Mac or another one. Then read CLAUDE.md / AGENTS.md. Keep this file current: after every change to the project, update "Current state", "Next steps" and "Change log", and commit it.
 
-Last updated: 2026-11-27 (calendar feed) · Written on: Faisal's MacBook Pro M5
+Last updated: 2026-11-29 (Google Calendar back, allow-listed) · Written on: Faisal's MacBook Pro M5
 
 ## 1. What this is
 
-Meetrao is a scheduling product (a Calendly-style booking tool). A host adds their calendar's private iCal feed
-(for conflicts) and their own video link, defines bookable
+Meetrao is a scheduling product (a Calendly-style booking tool). A host connects Google Calendar (optional,
+allow-listed until Google approves the scopes: conflicts from freebusy, each booking written to their calendar with
+a Meet link and the guest invited) and/or adds their calendar's private iCal feed (for conflicts) and their own
+video link, defines bookable
 meetings, sets weekly availability (several named schedules), and shares one link, `meetrao.com/<username>`.
-Guests pick from times the host is really free and get a confirmed booking; host and guest each get an emailed
-calendar invite (.ics) carrying the host's video link. Meetrao has no Google Calendar access (removed 2026-11-27). Hosts can also schedule a meeting and invite several people. Companies (workspaces) own a custom domain
+Guests pick from times the host is really free and get a confirmed booking; with Google connected Google sends the
+invitation, otherwise host and guest each get an emailed calendar invite (.ics) carrying the host's video link.
+Hosts can also schedule a meeting and invite several people. Companies (workspaces) own a custom domain
 and give members branded links; there is an admin console, contacts (auto-filled, CSV import/export), notifications,
 reminders, analytics, a public REST API (`/api/v1`), an embeddable booking form, and inbound support mail.
 
@@ -89,13 +92,15 @@ Key paths (inside `meetrao/`):
   `resend/inbound`, `analytics/collect`, `contacts/export`, `me`, `app/bookings/*` (used by the iOS app for cancel
   and move), `v1/` (public API).
 - `src/lib/booking/slots.ts` — the pure slot engine (unit-tested). `src/lib/calendar/` feed facade over
-  `convex/calendarFeed.ts` and the iTIP invite builder (`invite.ts`). `src/lib/env.ts` all env reads. `src/lib/custom-domain.ts`, `src/lib/csv.ts`,
+  `convex/calendarFeed.ts`, the iTIP invite builder (`invite.ts`) and the busy merge (`busy.ts`). `src/lib/google/`
+  Google Calendar facade over `convex/google.ts` (status, event calls, redirect URI). `src/lib/env.ts` all env reads. `src/lib/custom-domain.ts`, `src/lib/csv.ts`,
   `src/lib/ios/sync.test.ts` (checks every Convex function the Swift code names still exists).
 - `src/components/ui/` primitives (Button, Icon set in-house, MenuSelect, Modal, Toast); `src/emails/` the design's
   send-ready HTML; `src/app/globals.css` verbatim design tokens.
 - `convex/` — `schema.ts`, `auth.ts`/`auth.config.ts`/`authCrypto.ts`, `bookings.ts` (double-booking guard
   `findOverlap`), `publicBooking.ts`, `availability.ts`, `meetingTypes.ts`, `companies*.ts`, `billing.ts`
-  (`applyPolarSubscription`), `calendarFeed.ts` (+ `lib/icalFeed.ts` parser), `revokeGoogleCalendar.ts` (one-off), `reminders.ts`,
+  (`applyPolarSubscription`), `calendarFeed.ts` (+ `lib/icalFeed.ts` parser), `google.ts` (+ `lib/googleApi.ts`, `lib/googleAccess.ts`
+  allow-list), `rsvp.ts` (+ `lib/rsvpWindow.ts`), `reminders.ts`,
   `push.ts`/`pushNode.ts` (APNs), `webhooks.ts`, `apiKeys.ts`/`apiPublic.ts`, `crons.ts`, `http.ts`,
   `lib/auth.ts` (`currentUserId`, the one place an auth subject becomes a profile id), `lib/emails.ts`.
 - `docs/` — `convex-migration.md` (plan), `convex-migration-status.md`, `decisions/` (auth provider, auth migration
@@ -152,6 +157,7 @@ with `TEST_RUNNER_MEETRAO_IT_*` variables set (see `ios/README.md`); never again
 
 | Secret / setting | Where it lives |
 | --- | --- |
+| `GOOGLE_CALENDAR_PUBLIC` (`"true"` offers Google Calendar to every host; set on dev, unset on prod), `GOOGLE_CALENDAR_ALLOWLIST` (comma-separated host emails, case-insensitive) | Convex deployment env, dev and production separately |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_RESEND_KEY`, `EMAIL_FROM`, `EMAIL_POSTAL_ADDRESS`, `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS`, `ANALYTICS_INGEST_SECRET`, `CONVEX_SERVER_SECRET` (same value also on Vercel), optional `APPLE_BUNDLE_ID`, `AUTH_APPLE_ID`, `AUTH_APPLE_SECRET`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY`, `APNS_BUNDLE_ID` | Convex deployment env (`npx convex env list`), separately for dev and production |
 | `NEXT_PUBLIC_CONVEX_URL`, `GOOGLE_CLIENT_ID/SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `SUPPORT_INBOX`/`SUPPORT_EMAIL`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_SERVER`, `POLAR_PRODUCT_MONTHLY/YEARLY`, `ANALYTICS_SALT`, `VERCEL_API_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` (custom domains), `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_APPLE_SIGN_IN`, `NEXT_PUBLIC_SITE_URL` | Vercel project env (see `src/lib/env.ts` for which are optional) |
 | Polar product ids per tier (Pro/Business, monthly/yearly) | `platform_settings` in the Convex database, set from the admin console |
@@ -173,11 +179,14 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
   verbatim and irregular on purpose (`--ink-3` is `#66635C` for contrast; do not lighten it).
 - Deploy Convex before merging web changes that depend on it.
 - Secrets live in two places (Vercel and Convex); `setup:check` sees only the local file.
-- Google OAuth is used for Sign in with Google only (Convex Auth's `/api/auth/callback/google`). Google Cloud
-  project `meetup-507707` (account faisal@airlystudio.com, `authuser=1`): Audience "In production", External;
-  Data access is only `userinfo.email` + `userinfo.profile` (no sensitive scopes, so no verification needed);
-  branding verified; the OAuth client's redirect URIs are only the two `<deployment>.convex.site/api/auth/callback/google`
-  ones (dev `festive-meerkat-460`, prod `avid-dotterel-109`). Adding any sensitive scope reopens Google review.
+- Google OAuth, two flows on one client (Google Cloud project `meetup-507707`, account faisal@airlystudio.com,
+  `authuser=1`): Sign in with Google (Convex Auth, `<deployment>.convex.site/api/auth/callback/google`, basic
+  profile only; do not touch) and Google Calendar (our `/api/google/callback` on the site origin, scopes exactly
+  `calendar.events.owned`, `calendar.freebusy`, `userinfo.email`, listed once in `convex/lib/googleApi.ts`
+  `CALENDAR_SCOPES`). The calendar scopes are sensitive and under Google review (submitted by the owner); until
+  approved, connecting is allow-listed in Convex and must not be offered to production traffic. Never widen the
+  scopes (no `calendar.events`); each Calendar method used is listed with its scope in
+  `src/lib/calendar/google-calendar.test.ts`.
 - Cancelling is a POST behind a confirm step (mail scanners fetch GET links).
 - `convex/lib/auth.ts` `currentUserId` is the only place an auth subject maps to a profile; keep sign-in and reset
   responses generic (no account enumeration).
@@ -185,11 +194,48 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
   dashes out of the comments too").
 - Commit messages end with the Claude co-author line; PRs from `claude/*` branches.
 
-## 9. Current state (as of 2026-11-19, operator change and speed pass 2026-11-27)
+## 9. Current state (as of 2026-11-19, operator change and speed pass 2026-11-27, Google Calendar 2026-11-29)
 
-- **Google Calendar replaced (2026-11-27, PR #75):** Meetrao no longer has any Google Calendar access, which
-  makes Google's sensitive-scope verification for project `meetup-507707` unnecessary. The user sends Google the
-  "no longer need these scopes" reply themselves. What replaced it:
+- **Google Calendar is back (2026-11-29, branch `claude/google-calendar-return`, not merged, not on prod):**
+  optional, beside the calendar feed and the saved video link, which both stay.
+  - **Allow-list.** Connecting is offered only when Convex env `GOOGLE_CALENDAR_PUBLIC` is `"true"` or the host's
+    email is in `GOOGLE_CALENDAR_ALLOWLIST` (`convex/lib/googleAccess.ts`). `google.beginConnect` (builds the
+    consent URL) and `google.completeConnect` (token exchange) refuse anyone else; `google.statusOwn` returns
+    `available` for the UI. A host already connected keeps working (and may reconnect) regardless. Dev
+    (`festive-meerkat-460`) has `GOOGLE_CALENDAR_PUBLIC=true`; prod has neither var yet.
+  - **Scopes:** exactly `calendar.events.owned`, `calendar.freebusy`, `userinfo.email` (no
+    `include_granted_scopes`). `hasCalendarWrite` accepts `events.owned` or an older `calendar.events` grant;
+    `completeConnect` also requires `calendar.freebusy` and revokes a partial grant. Calendar methods used:
+    freeBusy.query (freebusy), events.insert with conferenceData + sendUpdates=all, events.patch, events.get
+    (`fields=attendees(...)`), events.delete (all events.owned), on the host's `primary` calendar only.
+  - **Busy times** = Meetrao bookings + Google freebusy (if connected) + feed (if set), fetched in parallel and
+    merged (`src/lib/calendar/busy.ts`); `calendarChecked` is true when any external source answered.
+  - **Video:** a host with Google connected gets a fresh Meet link per video booking; the saved `video_link` is
+    copied on first as the fallback. A video call with neither (or with Google needing reconnect) is refused.
+  - **Invites:** when Google created/patched/deleted the event, the `.ics` is left off the emails of whoever
+    Google already told (`BookingMail.google = { host, guests }`, `inviteAttachment` in `src/lib/email/send.ts`).
+    The host's copy is always skipped when the event is on their Google Calendar (Google put it there, and a
+    second UID would duplicate it). The guest's is skipped only if Google invited them: a group seat joining an
+    existing event is not an attendee, so it keeps Meetrao's `.ics`; for a move, the PATCH response's attendee
+    list decides; for a cancel, the attendee list read just before the delete. If Google fails, or the host has no
+    Google, every email carries its `.ics` as after #75. Each email's `{{calendar_note}}` line says which.
+  - **RSVP sync** restored (`convex/rsvp.ts`, hourly cron), now paging the whole 14-day window with a fixed `now`
+    and a cursor (like `reminders.sweep`), oldest-checked first, at most 200 Google calls a sweep. It reads only
+    the attendee list of events Meetrao created.
+  - **Account deletion** schedules `google.revokeFor` from `admin.purgeAccount` (revokes at Google, deletes the
+    row). `convex/revokeGoogleCalendar.ts` is deleted.
+  - **Copy:** Privacy (29 November 2026) has a "Google user data" section (scopes, sharing, protection,
+    retention, Limited Use); Terms and Help describe the connection; emails say where the calendar entry comes
+    from. Marketing pages (landing, pricing, comparisons, FAQ) are unchanged and make no Google promise.
+  - **Verified on dev** without a Google login: consent URL carries exactly the three scopes, allow-list refusals
+    at start and exchange (public off, allow-list on/off, case-insensitive), a bogus code reaches Google and is
+    refused, busy lookups need the server secret, feed still answers, RSVP sweep runs, booking core passes for a
+    host with a saved link, and a video call from a host with neither link nor Google is refused. Not tested: a
+    real consent, event creation, Meet link, RSVP read and revoke (need a human Google login).
+
+- **Google Calendar replaced (2026-11-27, PR #75; partly reversed 2026-11-29, see above):** the feed, emailed
+  invites and saved video link below all still apply; the "Removed" items are restored on the branch above.
+  What #75 added:
   - **Calendar feed for conflicts.** The host pastes a private iCal address in Settings → Calendar or onboarding
     step 2. It lives in `calendar_feeds` (Convex). It is read by `convex/calendarFeed.ts` and parsed by
     `convex/lib/icalFeed.ts` (ical.js: RRULE/EXDATE/overrides, transparent and cancelled events skipped, all-day
@@ -275,15 +321,24 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
 
 ## 10. Next steps / open work
 
+000. **Google Calendar launch (owner):** (a) in Google Cloud, add the redirect URIs
+     `https://meetrao.com/api/google/callback` and `http://localhost:3000/api/google/callback` (and any preview
+     origin to be tested) and the three scopes to Data access, if not already done for the review; (b) test the
+     real flow on dev/preview with a Google account: connect, book a video call (Meet link, Google invite, no
+     `.ics` on the guest email), move, cancel, decline from the guest side (host notified within the hour),
+     disconnect (grant gone from myaccount.google.com/permissions); (c) deploy Convex prod, then merge; to try it
+     on prod before approval set `GOOGLE_CALENDAR_ALLOWLIST` on prod to the owner's address only; (d) after Google
+     approves, set `GOOGLE_CALENDAR_PUBLIC=true` on prod, and only then add Google to marketing copy.
+0000. iOS: there is no calendar-connection screen in the app (there was none before #75 either), so nothing to
+     restore; a read-only "Google Calendar connected" row in Account would need `google:statusOwn`.
+
 00. **Optional Meet links (user wants this later):** a "Create a Meet link for each booking" switch using the
     Google Meet REST API (`spaces.create`, scope `meetings.space.created`, sensitive, needs a smaller Google
     review). Not built.
 01. Both prod hosts must add a video link (Settings → Calendar) or their video meetings stay unbookable. They can
     add a calendar feed there too.
-02. `revokeGoogleCalendar:run --prod` has reported `remaining: 0` (2026-11-27), so it is now safe to delete `convex/revokeGoogleCalendar.ts` and the
-    `calendar_connections` table from `schema.ts`. The booking columns `google_event_id` and `guest_rsvp*` are
-    unused now (the API still returns `guest_rsvp`); drop them with a migration when convenient. Remove the Google Cloud side was
-    cleaned up on 2026-11-27 (calendar scopes and `/api/google/callback` redirect URIs removed).
+02. Done 2026-11-29: `convex/revokeGoogleCalendar.ts` deleted. `calendar_connections`, `google_event_id` and
+    `guest_rsvp*` are in use again (Google Calendar is back), so keep them.
 03. Guest booking page: a video meeting from a host with no link is refused only when the guest submits. Hiding it
     up front would be nicer. Also, the guest's "Moved" subject line shows the host's time zone (pre-existing).
 04. Group meetings now give the host one invite per seat (they used to share one Google event).
@@ -329,6 +384,15 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
   here afterwards.
 
 ## 12. Change log
+
+- 2026-11-29: Google Calendar back as an optional, allow-listed connection (`GOOGLE_CALENDAR_PUBLIC` /
+  `GOOGLE_CALENDAR_ALLOWLIST` on Convex, enforced in `beginConnect` and `completeConnect`), with scopes narrowed
+  to `calendar.events.owned` + `calendar.freebusy` + `userinfo.email`. Busy times merge Google, the feed and
+  Meetrao's bookings; Google connected counts as a video link (fresh Meet link); the `.ics` is skipped where
+  Google already sent the invite; RSVP sync restored with full-window paging; account deletion revokes the grant.
+  Privacy (Google user data: scopes, sharing, protection, retention, Limited Use), Terms, Help, emails, Settings,
+  onboarding and dashboard updated; marketing unchanged. One-off revoke migration deleted. Dev Convex pushed with
+  `GOOGLE_CALENDAR_PUBLIC=true`. Branch `claude/google-calendar-return`, not merged or deployed to prod.
 
 - 2026-11-27: Reminder sweep pages through every booking in its window (it stopped at the first 200) and looks
   ahead as far as the longest first-reminder lead a host can pick (48 h; it was 24 h, so 48 h reminders went out a
