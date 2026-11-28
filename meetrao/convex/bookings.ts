@@ -157,16 +157,28 @@ export async function insertBooking(
   /* Where it happens: what the caller said, else the meeting's own setting,
      else a video call, which is what a meeting with neither always was. A
      video call uses the host's saved link, copied onto the booking now, so a
-     link changed later does not move meetings already confirmed. With no link
-     there is nothing to send anyone to, so the booking is refused, clearly,
-     rather than confirmed with "link to follow" and no link ever following. */
+     link changed later does not move meetings already confirmed.
+
+     A host with Google Calendar connected gets a fresh Google Meet link
+     instead, made with the calendar event right after this (google.ts
+     createEventForBooking), which overwrites `meet_url`. Their saved link, if
+     any, is copied on first as the fallback for when Google refuses. With
+     neither there is nothing to send anyone to, so the booking is refused,
+     clearly, rather than confirmed with "link to follow" and no link ever
+     following. */
   const location = args.location ?? meetingType?.location ?? "google_meet";
   const locationDetail = args.locationDetail ?? meetingType?.location_detail ?? "";
   let meetUrl: string | null = null;
   if (usesVideoLink(location)) {
     const host = await ctx.db.query("profiles").withIndex("by_uuid", (q) => q.eq("id", args.hostId)).unique();
     meetUrl = host?.video_link?.trim() || null;
-    if (!meetUrl) fail(NO_VIDEO_LINK, "NO_VIDEO_LINK");
+    if (!meetUrl) {
+      const google = await ctx.db
+        .query("calendar_connections")
+        .withIndex("by_user", (q) => q.eq("user_id", args.hostId))
+        .unique();
+      if (!google || google.needs_reconnect) fail(NO_VIDEO_LINK, "NO_VIDEO_LINK");
+    }
   }
 
   const now = Date.now();

@@ -346,8 +346,14 @@ export async function purgeAccount(
         await ctx.db.delete(row._id);
       }
     }
-    for (const c of await ctx.db.query("calendar_connections").withIndex("by_user", (q) => q.eq("user_id", p.id)).collect()) {
-      await ctx.db.delete(c._id);
+    /* The Google Calendar grant is revoked at Google, not just forgotten: a
+       deleted row would leave Meetrao listed in the host's Google account
+       with nothing left to revoke it with. google.revokeFor takes the row
+       (deleting it) and revokes the token, moments after this commits. The
+       row is left for it rather than deleted here, so the token never travels
+       as a scheduled function's argument. */
+    if (await ctx.db.query("calendar_connections").withIndex("by_user", (q) => q.eq("user_id", p.id)).first()) {
+      await ctx.scheduler.runAfter(0, internal.google.revokeFor, { userId: p.id });
     }
     // The feed address is a secret to the host's calendar: it goes with them.
     for (const f of await ctx.db.query("calendar_feeds").withIndex("by_user", (q) => q.eq("user_id", p.id)).collect()) {

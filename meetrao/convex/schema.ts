@@ -678,15 +678,12 @@ export default defineSchema({
     updated_at: v.number(),
   }).index("by_user", ["user_id"]),
 
-  /* RETIRED. Google OAuth tokens from the Google Calendar connection, which
-     Meetrao no longer has. Kept in the schema only until
-     migrations/revokeGoogleCalendar has revoked and deleted every row; remove
-     it after that. Nothing reads it any more.
-
-     Google OAuth tokens. In Postgres this table had RLS on and NO policy, so
-     only the service role could reach it. The Convex equivalent is that every
-     function touching it is an internalQuery/internalMutation. It is not
-     reachable from a client at all. Do not add a public function here. */
+  /* Google Calendar connection: the host's OAuth grant (scopes
+     calendar.events.owned, calendar.freebusy, userinfo.email). The tokens
+     never leave Convex: every function that reads them is internal
+     (convex/google.ts), and the only public reads (google.statusOwn) return
+     the account email and state, never a token. Do not add a public function
+     that returns a row of this table. */
   calendar_connections: defineTable({
     id: v.string(),
     user_id: v.string(),

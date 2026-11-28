@@ -7,10 +7,10 @@
    src/lib/timezones.ts.
 
    "google_meet" is the default and was the only kind at first; every meeting
-   written before the others existed holds it. The NAME is historical: it now
-   means "Video call", using the link the host saved in Settings (Meetrao no
-   longer creates Google Meet links). The stored value stays as it is, so no
-   meeting or booking needed rewriting.
+   written before the others existed holds it. It means "Video call": a fresh
+   Google Meet link per booking when the host has Google Calendar connected,
+   otherwise the link the host saved in Settings. The stored value stays as it
+   is, so no meeting or booking needed rewriting.
    ───────────────────────────────────────────────────────────────────────────── */
 
 export const LOCATION_KINDS = ["google_meet", "phone", "in_person", "custom"] as const;
@@ -20,7 +20,7 @@ export function isLocationKind(value: string): value is LocationKind {
   return (LOCATION_KINDS as readonly string[]).includes(value);
 }
 
-/** A video call uses the host's saved link; the rest carry their own detail. */
+/** A video call gets a Meet link (Google connected) or the host's saved link; the rest carry their own detail. */
 export function usesVideoLink(kind: string): boolean {
   return kind === "google_meet";
 }

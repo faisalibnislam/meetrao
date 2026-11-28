@@ -156,8 +156,8 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   },
   providers: [
     passwordProvider,
-    // Sign-in only: openid, email and profile. Meetrao asks Google for nothing
-    // else since 2026-11-27.
+    // Sign-in only: openid, email and profile. The optional Google Calendar
+    // connection is a separate consent (convex/google.ts), never folded in here.
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
