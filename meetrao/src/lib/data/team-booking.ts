@@ -2,7 +2,9 @@ import "server-only";
 
 import { cache } from "react";
 import { bookableDatesInMonth, computeSlots, type AvailabilityRule, type DateOverride, type Interval, type PlainDate, type SlotRules } from "@/lib/booking/slots";
-import { busyPeriods } from "@/lib/calendar/feed";
+import { busyPeriods as feedBusy } from "@/lib/calendar/feed";
+import { busyPeriods as googleBusy } from "@/lib/google/calendar";
+import { mergeBusy } from "@/lib/calendar/busy";
 import { convexAnonymous, serverSecret } from "@/lib/convex/server";
 import { api } from "@/convex/_generated/api";
 import type { BookingQuestion } from "@/lib/types";
@@ -86,14 +88,16 @@ export async function getTeamHours(teamSlug: string, meetingId: string): Promise
 }
 
 async function busyFor(userId: string, from: Date, to: Date): Promise<Interval[]> {
-  // Our bookings and the member's calendar feed at the same time: neither needs
-  // the other. One member's feed being unreadable is not a reason to hide the team.
-  const [rows, feed] = await Promise.all([
+  // Our bookings, the member's Google freebusy and their calendar feed at the
+  // same time: none needs another. One member's calendar being unreadable is
+  // not a reason to hide the team.
+  const [rows, google, feed] = await Promise.all([
     convexAnonymous().query(api.publicBooking.busyForHost, { hostId: userId, from: from.getTime(), to: to.getTime(), secret: serverSecret() }),
-    busyPeriods(userId, from, to).catch(() => [] as Interval[]),
+    googleBusy(userId, from, to).catch(() => null),
+    feedBusy(userId, from, to).catch(() => null),
   ]);
   const own: Interval[] = rows.map((r) => ({ start: new Date(r.starts_at), end: new Date(r.ends_at) }));
-  return [...own, ...feed];
+  return mergeBusy(own, [google, feed]).busy;
 }
 
 /**

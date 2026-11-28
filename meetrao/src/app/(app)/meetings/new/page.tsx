@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppScreen } from "@/components/app/app-screen";
 import { MeetingForm } from "@/components/app/meeting-form";
+import { googleReady, googleStatus } from "@/lib/google/connection";
 import { requireOnboardedSession } from "@/lib/data/session";
 import { scheduleOptions } from "@/lib/data/schedules";
 import { isProNow } from "@/lib/data/teams";
@@ -15,12 +16,13 @@ export default async function NewMeetingPage() {
   /* All at once: the Link field needs the host's other meetings (to say a
      slug is taken before Save) and the workspace (for the address in front
      of it). */
-  const [pro, schedules, meetings, context, choices] = await Promise.all([
+  const [pro, schedules, meetings, context, choices, google] = await Promise.all([
     isProNow(),
     scheduleOptions(profile.id),
     ownMeetings(),
     activeContext(),
     contextChoices(),
+    googleStatus(),
   ]);
 
   // A new meeting is filed under the workspace in force, so its address is that one's.
@@ -34,7 +36,7 @@ export default async function NewMeetingPage() {
         schedules={schedules}
         linkPrefix={prefix}
         siblings={meetings.map((m) => ({ id: m.id, name: m.name, slug: m.slug, previous_slugs: m.previous_slugs ?? [] }))}
-        videoLink={profile.video_link ? "set" : "missing"}
+        videoLink={googleReady(google) ? "google" : profile.video_link ? "set" : "missing"}
         initial={{
           name: "",
           slug: "",

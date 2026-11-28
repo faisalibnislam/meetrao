@@ -4,6 +4,7 @@ import type { ConvexHttpClient } from "convex/browser";
 import { zonedInstant } from "@/lib/booking/slots";
 import { cancellationMail, rescheduleMail } from "@/lib/email/booking-mail";
 import { sendCancellationToGuest, sendCancellationToHost, sendRescheduled } from "@/lib/email/send";
+import { deleteEventForBooking, movedOutcome, updateEventForBooking } from "@/lib/google/calendar";
 import { convexMessage } from "@/lib/convex/error";
 import { api } from "@/convex/_generated/api";
 import type { Booking, Profile } from "@/lib/types";
@@ -12,15 +13,16 @@ import type { Booking, Profile } from "@/lib/types";
    A host cancelling or moving their own booking, wherever they did it from.
 
    The web's server actions and the iOS app's API routes both call these, so
-   the two cannot drift: the same order (the booking, then the mail, which
-   carries the calendar update), the same refusals, and everyone who was told about the meeting
+   the two cannot drift: the same order (the booking, then Google Calendar
+   when the host has it, then the mail, which carries the calendar update when
+   Google did not), the same refusals, and everyone who was told about the meeting
    is told what happened to it. Each caller brings its own way of proving who
    the host is; by the time anything here runs, `convex` is authenticated as
    that host and `profile` is theirs.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* `calendarWarning` is kept for the iOS app, which still reads it; with no
-   calendar written directly any more, nothing sets it. */
+/* `calendarWarning` is read by the iOS app: set when the booking changed but
+   Google Calendar did not confirm it. */
 export type ChangeResult = { error?: string; calendarWarning?: string };
 
 /**
@@ -67,7 +69,16 @@ export async function moveAsHost(
   const invitees = existing.invitees
     .map((i) => ({ name: i.name, email: i.email }))
     .filter((i) => i.email.toLowerCase() !== before.guest_email.toLowerCase());
-  const mail = { ...rescheduleMail(moved.booking, profile, "host", moved.old_starts_at), otherGuests: invitees };
+  let google: { host: boolean; guests: boolean } | undefined;
+  let calendarWarning: string | undefined;
+  let booking = moved.booking;
+  if (before.google_event_id) {
+    const r = movedOutcome(await updateEventForBooking(before.reference), moved.booking.meet_url);
+    google = r.google;
+    calendarWarning = r.calendarWarning ?? undefined;
+    booking = { ...moved.booking, meet_url: r.meetUrl };
+  }
+  const mail = { ...rescheduleMail(booking, profile, "host", moved.old_starts_at), otherGuests: invitees, google };
 
   // Everyone who was told about the old time is told about the new one.
   await Promise.allSettled([
@@ -78,14 +89,15 @@ export async function moveAsHost(
     ),
   ]);
 
-  return {};
+  return { calendarWarning };
 }
 
 /**
- * Host-side cancellation. The booking is marked cancelled first, then
- * everyone is told, each email carrying a calendar cancellation. An email
- * failure after the write leaves a cancelled booking, never a booking that
- * looks cancelled to one side and live to the other.
+ * Host-side cancellation. The booking is marked cancelled first, then the
+ * Google event goes (when there is one), then everyone is told, each email
+ * carrying a calendar cancellation unless Google already sent it. A calendar
+ * or email failure after the write leaves a cancelled booking and a warning,
+ * never a booking that looks cancelled to one side and live to the other.
  */
 export async function cancelAsHost(
   convex: ConvexHttpClient,
@@ -109,7 +121,14 @@ export async function cancelAsHost(
   // for three people that only tells one of them it is cancelled leaves two
   // sitting in an empty call.
   const others = invitees.filter((i) => i.email.toLowerCase() !== booking.guest_email.toLowerCase());
-  const mail = { ...cancellationMail(booking, profile, "host"), otherGuests: others };
+  let google: { host: boolean; guests: boolean } | undefined;
+  let calendarWarning: string | undefined;
+  if (booking.google_event_id) {
+    const removed = await deleteEventForBooking(booking.reference);
+    if (removed.outcome === "ok") google = { host: true, guests: removed.guestNotified };
+    else calendarWarning = "The booking is cancelled, but Google Calendar did not confirm the removal.";
+  }
+  const mail = { ...cancellationMail(booking, profile, "host"), otherGuests: others, google };
 
   await Promise.allSettled([
     sendCancellationToHost(mail, profile),
@@ -119,5 +138,5 @@ export async function cancelAsHost(
     ),
   ]);
 
-  return {};
+  return { calendarWarning };
 }

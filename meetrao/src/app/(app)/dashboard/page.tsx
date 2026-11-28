@@ -16,6 +16,8 @@ import { activeContext } from "@/lib/data/context";
 import { companyAnalytics } from "@/lib/data/company-analytics";
 import { timezoneLabel } from "@/lib/timezones";
 import { feedStatus } from "@/lib/calendar/feed";
+import { googleReady, googleStatus } from "@/lib/google/connection";
+import { GoogleG } from "@/components/ui/logo";
 import { usesVideoLink } from "@/lib/locations";
 import { convexServer } from "@/lib/convex/server";
 import { api } from "@/convex/_generated/api";
@@ -51,11 +53,12 @@ export default async function DashboardPage({
 
   const convex = await convexServer();
 
-  const [bookings, meetingRows, calendar, replyMinutes] = await Promise.all([
+  const [bookings, meetingRows, calendar, google, replyMinutes] = await Promise.all([
     // The dashboard shows what is next; it has never rendered a past booking.
     listBookings(profile.id, zone, { history: false }),
     ownMeetings(),
     feedStatus(),
+    googleStatus(),
     convex.query(api.admin.avgReplyMinutes, { days: 30 }),
   ]);
 
@@ -98,30 +101,54 @@ export default async function DashboardPage({
     >
       <div className="flex flex-col gap-[24px]">
         {/* A video meeting with no link to send guests to cannot be booked:
-            that comes first, it is the one that turns guests away. */}
-        {!profile.video_link && active.some((m) => usesVideoLink(m.location ?? "google_meet")) ? (
+            that comes first, it is the one that turns guests away. Google
+            Calendar, when connected, makes a Meet link for each booking. */}
+        {!profile.video_link && !googleReady(google) && active.some((m) => usesVideoLink(m.location ?? "google_meet")) ? (
           <Callout
             tone="red"
             align="center"
             action={
               <ButtonLink variant="amber" size={28} href="/settings/calendar">
-                Add link
+                {google.available ? "Set up" : "Add link"}
               </ButtonLink>
             }
           >
-            <strong className="font-semibold">Add your video link.</strong> Your video call meetings can&rsquo;t be
-            booked until Meetrao has a link to send guests.
+            <strong className="font-semibold">
+              {google.available ? "Connect Google Calendar or add your video link." : "Add your video link."}
+            </strong>{" "}
+            Your video call meetings can&rsquo;t be booked until Meetrao has a link to send guests.
           </Callout>
         ) : null}
 
-        {!calendar.connected || calendar.state === "unreachable" ? (
+        {google.connected && google.needsReconnect ? (
           <Callout
             tone="amber"
             align="center"
             action={
-              <ButtonLink variant="amber" size={28} href="/settings/calendar">
-                {calendar.connected ? "Fix" : "Add calendar"}
+              <ButtonLink variant="amber" size={28} href="/api/google/connect?next=/dashboard">
+                <GoogleG size={13} />
+                Reconnect
               </ButtonLink>
+            }
+          >
+            <strong className="font-semibold">Google Calendar needs reconnecting.</strong> Until it is, Meetrao
+            can&rsquo;t check it for conflicts or add bookings to it.
+          </Callout>
+        ) : !googleReady(google) && (!calendar.connected || calendar.state === "unreachable") ? (
+          <Callout
+            tone="amber"
+            align="center"
+            action={
+              google.available && !calendar.connected ? (
+                <ButtonLink variant="amber" size={28} href="/api/google/connect?next=/dashboard">
+                  <GoogleG size={13} />
+                  Connect
+                </ButtonLink>
+              ) : (
+                <ButtonLink variant="amber" size={28} href="/settings/calendar">
+                  {calendar.connected ? "Fix" : "Add calendar"}
+                </ButtonLink>
+              )
             }
           >
             {calendar.connected ? (
@@ -129,12 +156,30 @@ export default async function DashboardPage({
                 <strong className="font-semibold">Your calendar feed can&rsquo;t be read.</strong> Only Meetrao
                 bookings are blocking times right now.
               </>
+            ) : google.available ? (
+              <>
+                <strong className="font-semibold">Connect your calendar.</strong> Connect Google Calendar, or add
+                a calendar feed in Settings, so guests can&rsquo;t book over your other events.
+              </>
             ) : (
               <>
                 <strong className="font-semibold">Add your calendar.</strong> Paste its private iCal address so
                 guests can&rsquo;t book over your other events.
               </>
             )}
+          </Callout>
+        ) : googleReady(google) && calendar.connected && calendar.state === "unreachable" ? (
+          <Callout
+            tone="amber"
+            align="center"
+            action={
+              <ButtonLink variant="amber" size={28} href="/settings/calendar">
+                Fix
+              </ButtonLink>
+            }
+          >
+            <strong className="font-semibold">Your calendar feed can&rsquo;t be read.</strong> Google Calendar is
+            still checked; events only on the feed are not blocking times right now.
           </Callout>
         ) : null}
 

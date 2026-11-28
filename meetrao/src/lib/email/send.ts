@@ -195,7 +195,30 @@ export type BookingMail = {
   sequence: number;
   /** Everyone else invited alongside the guest of record. */
   otherGuests?: { name: string; email: string }[];
+  /**
+   * What Google Calendar already did for this change, when the host has it
+   * connected. `host`: the event is on (or was removed from) the host's own
+   * calendar by Google. `guests`: Google sent the guests the invitation, the
+   * update or the cancellation itself (sendUpdates: "all"). Either one leaves
+   * Meetrao's own .ics off that recipient's email, so nobody gets the meeting
+   * twice. Absent means Google did nothing, and every email carries its .ics.
+   */
+  google?: { host: boolean; guests: boolean };
 };
+
+/**
+ * The .ics to attach to one recipient's email, or none when Google Calendar
+ * has already put this change on their calendar. Pure; pinned by a test.
+ */
+export function inviteAttachment(
+  mail: BookingMail,
+  to: "host" | "guest",
+  method: InviteMethod,
+): { ics: string; method: InviteMethod } | undefined {
+  const byGoogle = to === "host" ? mail.google?.host : mail.google?.guests;
+  if (byGoogle) return undefined;
+  return { method, ics: inviteFor(mail, to, method) };
+}
 
 /**
  * The invitation attached to a booking email.
@@ -238,6 +261,51 @@ export function inviteFor(mail: BookingMail, to: "host" | "guest", method: Invit
   });
 }
 
+/**
+ * The sentence that says where the calendar entry comes from: Google Calendar
+ * (when the host has it connected and Google handled this change for this
+ * recipient) or the .ics attached to this email. Pure; pinned by a test.
+ */
+export function calendarNote(
+  mail: Pick<BookingMail, "google" | "guestName">,
+  to: "host" | "guest",
+  kind: "new" | "moved" | "cancelled",
+): string {
+  const guestFirst = firstName(mail.guestName);
+  const byGoogle = to === "host" ? mail.google?.host : mail.google?.guests;
+  if (to === "host") {
+    if (kind === "new") {
+      if (byGoogle) {
+        return mail.google?.guests
+          ? `It is on your Google Calendar already, and ${guestFirst} has been invited to it from there.`
+          : `It is on your Google Calendar already, and ${guestFirst} has been sent a calendar invite.`;
+      }
+      return `The calendar invite is attached, so your calendar app can add it. ${guestFirst} has been sent an invite too.`;
+    }
+    if (kind === "moved") {
+      return byGoogle
+        ? "The event has been moved on your Google Calendar."
+        : "The attached calendar update moves it in your calendar.";
+    }
+    return byGoogle
+      ? "The event has been removed from your Google Calendar."
+      : "The attached calendar update removes it from your calendar.";
+  }
+  if (kind === "new") {
+    return byGoogle
+      ? "Google Calendar is sending you the invitation separately, so you can accept it there."
+      : "The calendar invite is attached so you can add it to your calendar.";
+  }
+  if (kind === "moved") {
+    return byGoogle
+      ? "Google Calendar has sent you the updated invitation."
+      : "The attached calendar update moves it in your calendar.";
+  }
+  return byGoogle
+    ? "Google Calendar has sent you the cancellation."
+    : "The attached calendar update removes it from your calendar.";
+}
+
 function bookingUrls(reference: string) {
   const base = `${siteUrl()}/booking/${reference}`;
   return { gcal_url: `${base}/gcal`, ics_url: `${base}/ics`, cancel_url: `${base}/cancel` };
@@ -274,9 +342,10 @@ export async function sendBookingNewToHost(
     to: mail.hostEmail,
     subject: `New booking: ${mail.guestName}: ${mail.meetingName}`,
     idempotencyKey: `booking-new-host:${mail.bookingId}`,
-    invite: { method: "REQUEST", ics: inviteFor(mail, "host", "REQUEST") },
+    invite: inviteAttachment(mail, "host", "REQUEST"),
     html: render("booking-new-host", {
       ...chrome(),
+      calendar_note: calendarNote(mail, "host", "new"),
       ...bookingUrls(mail.reference),
       ...meetFields(mail),
       guest_name: mail.guestName,
@@ -309,9 +378,10 @@ export async function sendBookingNewToGuest(mail: BookingMail): Promise<SendResu
     to: mail.guestEmail,
     subject: `You're booked with ${mail.hostName}: ${mail.startShort}`,
     idempotencyKey: `booking-new-guest:${mail.bookingId}:${mail.guestEmail.toLowerCase()}`,
-    invite: { method: "REQUEST", ics: inviteFor(mail, "guest", "REQUEST") },
+    invite: inviteAttachment(mail, "guest", "REQUEST"),
     html: render("booking-new-guest", {
       ...chrome(),
+      calendar_note: calendarNote(mail, "guest", "new"),
       ...bookingUrls(mail.reference),
       ...meetFields(mail),
       guest_first: firstName(mail.guestName),
@@ -341,9 +411,10 @@ export async function sendCancellationToHost(
     to: mail.hostEmail,
     subject: `Cancelled: ${mail.meetingName} on ${mail.startShort}`,
     idempotencyKey: `booking-cancelled-host:${mail.bookingId}`,
-    invite: { method: "CANCEL", ics: inviteFor(mail, "host", "CANCEL") },
+    invite: inviteAttachment(mail, "host", "CANCEL"),
     html: render("booking-cancelled", {
       ...chrome(),
+      calendar_note: calendarNote(mail, "host", "cancelled"),
       bookings_url: `${siteUrl()}/bookings`,
       meeting_name: mail.meetingName,
       other_party: mail.guestName,
@@ -362,9 +433,10 @@ export async function sendCancellationToGuest(mail: CancellationMail): Promise<S
     subject: `Cancelled: ${mail.meetingName} on ${mail.startShort}`,
     // Names the recipient, for the reason given above sendBookingNewToGuest.
     idempotencyKey: `booking-cancelled-guest:${mail.bookingId}:${mail.guestEmail.toLowerCase()}`,
-    invite: { method: "CANCEL", ics: inviteFor(mail, "guest", "CANCEL") },
+    invite: inviteAttachment(mail, "guest", "CANCEL"),
     html: render("booking-cancelled", {
       ...chrome(),
+      calendar_note: calendarNote(mail, "guest", "cancelled"),
       bookings_url: `${siteUrl()}/${mail.hostName}`,
       meeting_name: mail.meetingName,
       other_party: mail.hostName,
@@ -406,9 +478,10 @@ export async function sendRescheduled(
         ? `booking-changed-host:${mail.bookingId}:${mail.startsAt.toISOString()}`
         : `booking-changed-guest:${mail.bookingId}:${mail.startsAt.toISOString()}:${mail.guestEmail.toLowerCase()}`,
     // Same UID, higher SEQUENCE: the calendar moves the meeting it already has.
-    invite: { method: "REQUEST", ics: inviteFor(mail, to, "REQUEST") },
+    invite: inviteAttachment(mail, to, "REQUEST"),
     html: render("booking-changed", {
       ...chrome(),
+      calendar_note: calendarNote(mail, to, "moved"),
       ...bookingUrls(mail.reference),
       ...meetFields(mail),
       meeting_name: mail.meetingName,

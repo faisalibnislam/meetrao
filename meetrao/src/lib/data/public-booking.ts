@@ -5,7 +5,9 @@ import { cache } from "react";
 import type { AvailabilityRule, DateOverride, Interval, SlotRules } from "@/lib/booking/slots";
 import type { BookingQuestion } from "@/lib/types";
 import type { PublicBrand } from "@/components/booking/brand";
-import { busyPeriods } from "@/lib/calendar/feed";
+import { busyPeriods as feedBusy } from "@/lib/calendar/feed";
+import { busyPeriods as googleBusy } from "@/lib/google/calendar";
+import { mergeBusy, type BusyResult } from "@/lib/calendar/busy";
 import { convexAnonymous, serverSecret } from "@/lib/convex/server";
 import { api } from "@/convex/_generated/api";
 
@@ -216,15 +218,16 @@ export async function getSeatMap(
   return out;
 }
 
-export type BusyResult = { busy: Interval[]; calendarChecked: boolean };
+export type { BusyResult };
 
 /**
  * Everything the host is not free for: Meetrao's own confirmed bookings, plus
- * whatever the host's calendar feed reports.
+ * Google freebusy (when the host connected Google Calendar), plus the host's
+ * calendar feed (when they saved one). See src/lib/calendar/busy.ts.
  *
- * If the feed is missing or cannot be read, the bookings we know about still
- * apply, and `calendarChecked` is false so the caller can say so rather than
- * implying the host's whole calendar was consulted.
+ * A source that is missing or cannot be read is left out and the rest still
+ * apply; `calendarChecked` is false only when no external source answered, so
+ * the caller can say so rather than implying the host's calendar was consulted.
  */
 export async function getBusy(
   hostId: string,
@@ -235,17 +238,18 @@ export async function getBusy(
      in `busy`, the first booking of a workshop would close it. */
   ignoreMeetingId?: string,
 ): Promise<BusyResult> {
-  /* Both at once: the feed does not depend on the bookings. A feed failure
-     falls back to our own bookings rather than failing the page: `null` here
-     is "could not check", not "nothing busy". */
-  const [rows, feed] = await Promise.all([
+  /* All three at once: none depends on another. A failure falls back to the
+     other sources rather than failing the page: `null` here is "could not
+     check" (or "not set up"), not "nothing busy". */
+  const [rows, google, feed] = await Promise.all([
     convexAnonymous().query(api.publicBooking.busyForHost, {
       hostId,
       from: from.getTime(),
       to: to.getTime(),
       secret: serverSecret(),
     }),
-    busyPeriods(hostId, from, to).catch(() => null),
+    googleBusy(hostId, from, to).catch(() => null),
+    feedBusy(hostId, from, to).catch(() => null),
   ]);
 
   const own: Interval[] = rows
@@ -255,7 +259,7 @@ export async function getBusy(
       end: new Date(r.ends_at),
     }));
 
-  return feed ? { busy: [...own, ...feed], calendarChecked: true } : { busy: own, calendarChecked: false };
+  return mergeBusy(own, [google, feed]);
 }
 
 /** Whether this meeting is one the given company's domain may serve. */
