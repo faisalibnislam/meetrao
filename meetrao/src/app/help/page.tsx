@@ -37,6 +37,7 @@ const PILLARS: { icon: IconName; title: string; text: string }[] = [
 const TOC: { id: string; icon: IconName; label: string }[] = [
   { id: "start", icon: "sign-in", label: "Getting started" },
   { id: "setup", icon: "rectangle-list", label: "Setting up" },
+  { id: "google-calendar", icon: "calendar", label: "Google Calendar" },
   { id: "calendar", icon: "calendar", label: "Your calendar feed" },
   { id: "video", icon: "video", label: "Video link" },
   { id: "invites", icon: "envelope", label: "Calendar invites" },
@@ -56,8 +57,8 @@ const STEPS: [string, string, string][] = [
   ["1", "Welcome", "A short summary of what is coming. Nothing to fill in."],
   [
     "2",
-    "Add your calendar feed",
-    "Paste your calendar's private feed address (.ics). Meetrao keeps only when you are busy, never what your meetings are about, and never asks for access to your calendar account.",
+    "Add your calendar",
+    "Connect Google Calendar where it is offered, or paste your calendar's private feed address (.ics). Either way Meetrao uses only when you are busy, never what your other meetings are about.",
   ],
   [
     "3",
@@ -187,7 +188,7 @@ const PANELS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "calendar",
     title: "Calendar",
-    text: "Add, replace or remove your calendar feed, save your video link, and set your timezone. Removing the feed stops conflict checking against it straight away.",
+    text: "Connect or disconnect Google Calendar (where offered), add, replace or remove your calendar feed, save your video link, and see your timezone. Removing the feed stops conflict checking against it straight away.",
   },
   {
     icon: "sliders",
@@ -222,7 +223,7 @@ const FAQS: [string, string][] = [
   ],
   [
     "Does Meetrao read my meeting titles or notes?",
-    "No. From your calendar feed it keeps only busy start and end times. Titles, descriptions, attendees and locations are not stored, and Meetrao never asks for access to your calendar account.",
+    "No. From your calendar feed it keeps only busy start and end times; titles, descriptions, attendees and locations are not stored. If you connect Google Calendar, Meetrao asks Google only for free/busy times and works only with the events it creates for your bookings.",
   ],
   [
     "What if I remove my calendar feed?",
@@ -230,7 +231,7 @@ const FAQS: [string, string][] = [
   ],
   [
     "Which video service can I use?",
-    "Any one with a link you can reuse: Zoom, Google Meet, Teams, Whereby or another personal room. Save it once in Settings and every video call uses it. A meeting can also be a phone call or an address.",
+    "With Google Calendar connected, each booking gets its own Google Meet link. Otherwise any service with a link you can reuse: Zoom, Google Meet, Teams, Whereby or another personal room. Save it once in Settings and every video call uses it. A meeting can also be a phone call or an address.",
   ],
   [
     "Can two people book the same slot?",
@@ -403,12 +404,52 @@ export default function HelpPage() {
           </section>
 
           <section>
+            <h2 id="google-calendar">Connect Google Calendar (optional)</h2>
+            <p>
+              If your <strong>Settings → Calendar</strong> page shows <em>Connect Google Calendar</em>, you can
+              connect your Google account instead of, or as well as, a calendar feed. We are opening it to accounts
+              gradually; if you do not see the button yet, the calendar feed below does the conflict checking.
+            </p>
+            <p>Connecting asks Google for three permissions, and Meetrao uses them for exactly this:</p>
+            <ul>
+              <li>
+                <strong>Free/busy.</strong> Meetrao asks Google when you are busy on your primary calendar, for the
+                dates a guest is looking at, and hides those times. It gets start and end times only, never what
+                your events are, and does not keep them.
+              </li>
+              <li>
+                <strong>Events on calendars you own.</strong> For each booking Meetrao creates one event on your
+                primary calendar, with a Google Meet link, and invites your guest to it, so Google sends them the
+                invitation. Moving or cancelling the booking moves or removes that event. Meetrao also checks
+                whether your guest accepted that invitation, and tells you if they decline. It never lists,
+                searches or reads your other events.
+              </li>
+              <li>
+                <strong>Your Google email address</strong>, so Settings can show which account is connected.
+              </li>
+            </ul>
+            <p>
+              With Google connected, every video call gets its own Meet link, so you do not need to save a video
+              link (one saved anyway is used only if Google cannot make a Meet link). If you also keep a calendar
+              feed, busy times from both count. A declined invitation does not cancel the booking: you decide.
+            </p>
+            <p>
+              <strong>Disconnect</strong> in Settings → Calendar revokes Meetrao&rsquo;s access at Google and
+              deletes the stored keys at once; events already on your calendar stay. You can also remove Meetrao
+              from your Google Account&rsquo;s permissions page. The full detail, including who this data is shared
+              with and how it is protected, is in the{" "}
+              <Link href="/privacy#p-google">Privacy Policy</Link>.
+            </p>
+          </section>
+
+          <section>
             <h2 id="calendar">Add your calendar feed</h2>
             <p>
               Meetrao finds your conflicts from a calendar feed: a private address, in iCal (.ics) format, that
               your calendar publishes. You paste it in once, at step two of setup or any time from{" "}
               <strong>Settings → Calendar</strong>. It works with Google Calendar, Outlook, iCloud and any other
-              calendar that publishes an .ics feed. Meetrao never asks for access to your calendar account.
+              calendar that publishes an .ics feed. A feed needs no access to your calendar account: it is the way
+              to go for Outlook and iCloud, or if you would rather not connect Google.
             </p>
 
             <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-[12px]">
@@ -466,9 +507,10 @@ export default function HelpPage() {
           <section>
             <h2 id="video">Video link</h2>
             <p>
-              Meetrao does not create video meetings. Instead you save your own meeting link once, in{" "}
-              <strong>Settings</strong>: a Zoom personal room, a Google Meet link, a Teams meeting, a
-              Whereby room, or any other link you reuse. Every meeting set to <em>Video call</em> uses it.
+              With <a href="#google-calendar">Google Calendar connected</a>, each video call gets its own Google
+              Meet link. Without it, you save your own meeting link once, in <strong>Settings → Calendar</strong>:
+              a Zoom personal room, a Google Meet link, a Teams meeting, a Whereby room, or any other link you
+              reuse. Every meeting set to <em>Video call</em> then uses it.
             </p>
             <p>
               The link goes into the confirmation, the reminders and the calendar invite, so your guest has it
@@ -480,15 +522,17 @@ export default function HelpPage() {
           <section>
             <h2 id="invites">Calendar invites</h2>
             <p>
-              Every booking email, yours and your guest&rsquo;s, carries a standard calendar invite (an .ics
-              file). Gmail, Outlook and Apple Calendar recognise it and add the meeting to the calendar, often
-              without a click. When a booking is rescheduled, the new email updates the same event; when it is
-              cancelled, the email removes it.
+              With Google Calendar connected, the booking goes straight onto your Google Calendar and Google sends
+              your guest the invitation, its updates and its cancellation. Meetrao&rsquo;s own emails then carry
+              no invite file, so nobody gets the meeting twice.
             </p>
             <p>
-              Meetrao never writes to anyone&rsquo;s calendar directly. If a meeting is missing from yours, open
-              the booking email and add the invite from there, and check that the email did not land in spam.
-              Replies to the invite (accept or decline) go to the calendar app, not to Meetrao.
+              Otherwise, every booking email, yours and your guest&rsquo;s, carries a standard calendar invite (an
+              .ics file). Gmail, Outlook and Apple Calendar recognise it and add the meeting to the calendar, often
+              without a click. When a booking is rescheduled, the new email updates the same event; when it is
+              cancelled, the email removes it. Without Google connected Meetrao never writes to anyone&rsquo;s
+              calendar directly: if a meeting is missing from yours, open the booking email and add the invite
+              from there, and check that the email did not land in spam.
             </p>
           </section>
 
@@ -509,7 +553,10 @@ export default function HelpPage() {
               button that opens the meeting&rsquo;s video link directly. <strong>Later this week</strong> follows. <em>Details</em>{" "}
               on any row opens the full booking, including any note your guest left.
             </p>
-            <p>If you have not added a calendar feed, or it cannot be read, a banner at the top says so. It is worth clearing.</p>
+            <p>
+              If no calendar is connected (Google Calendar or a feed), or the one you have cannot be read, a banner
+              at the top says so. It is worth clearing.
+            </p>
             <p>
               <strong>Copy link</strong> in the header copies your booking link. If more than one meeting is
               active it becomes a dropdown, so you can copy the link for a specific meeting instead of your
