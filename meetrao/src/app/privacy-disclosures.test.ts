@@ -27,6 +27,11 @@ const PAGE = readFileSync(
   "utf8",
 );
 
+/* Comments are stripped: an explanation of history is not a claim. */
+function strip(text: string) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
 describe("the Google user data disclosures", () => {
   it("reads the policy at all", () => {
     // Guards the guard: a renamed file passes everything below by finding
@@ -36,14 +41,17 @@ describe("the Google user data disclosures", () => {
   });
 
   it.each([
+    ["p-google-scopes", "what each Google permission reaches and what Meetrao does with it"],
     ["p-google-share", "who receives Google user data"],
     ["p-google-protect", "how Google user data is protected"],
+    ["p-google-keep", "how long Google user data is kept"],
+    ["p-limited-use", "the Limited Use statement"],
   ])("keeps the %s section", (id, what) => {
     expect(PAGE, `the section on ${what} is gone`).toContain(`id="${id}"`);
   });
 
   it("is reachable from the contents rail, not only by scrolling", () => {
-    for (const id of ["p-google-share", "p-google-protect"]) {
+    for (const id of ["p-google-scopes", "p-google-share", "p-google-protect", "p-google-keep", "p-limited-use"]) {
       expect(PAGE).toMatch(new RegExp(`\\{ id: "${id}", label:`));
     }
   });
@@ -91,23 +99,47 @@ describe("the Google user data disclosures", () => {
       expect(PAGE, `${mechanism} is no longer stated`).toContain(mechanism);
     }
   });
+
+  /* Google's last review asked for these by name, for the calendar tokens in
+     particular: where they live, that the browser never sees them, and that
+     they are revoked and deleted. */
+  it("says where the calendar tokens live and how they end", () => {
+    const protect = PAGE.slice(PAGE.indexOf('id="p-google-protect"'), PAGE.indexOf('id="p-google-keep"'));
+    for (const phrase of ["stored only in our Convex database", "never sent to any browser", "revokes", "deletes the stored tokens"]) {
+      expect(protect, `the protection section no longer says "${phrase}"`).toContain(phrase);
+    }
+  });
+
+  it("links the Limited Use policy itself", () => {
+    expect(PAGE).toContain("https://developers.google.com/terms/api-services-user-data-policy");
+    expect(PAGE).toContain("including the Limited Use requirements");
+  });
+
+  it("names exactly the three calendar permissions, and says what each is for", () => {
+    const scopes = PAGE.slice(PAGE.indexOf('id="p-google-scopes"'), PAGE.indexOf('id="p-google-share"'));
+    for (const scope of ["calendar.events.owned", "calendar.freebusy", "userinfo.email"]) {
+      expect(scopes, `${scope} is not explained`).toContain(`<strong>${scope}</strong>`);
+    }
+    // The broad scope Meetrao does not request must not be named as one it does.
+    expect(strip(PAGE)).not.toMatch(/calendar\.events(?!\.owned)/);
+    expect(strip(PAGE)).not.toContain("calendar.readonly");
+  });
+
+  it("dates the change", () => {
+    expect(PAGE).toMatch(/const UPDATED = "\d{1,2} [A-Z][a-z]+ 20\d\d";/);
+    expect(PAGE).toContain("<strong>What changed on {UPDATED}:</strong> Google Calendar is back");
+  });
 });
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   The calendar feed, said consistently.
+   The calendar, said consistently.
 
-   Meetrao no longer connects to Google Calendar. Conflicts come from a
-   calendar feed the host pastes in, and only busy times are kept from it.
-   /privacy is written for a reviewer, /help for a host who is hesitating, and
-   they are different lengths, but they cannot say different things about what
-   Meetrao keeps.
-
-   The failure this guards is the old promise surviving somewhere: a page that
-   still names calendar.events, or still says Meetrao writes to a calendar.
+   Two ways to connect one: Google Calendar (optional, allow-listed until
+   Google approves the scopes) and a calendar feed the host pastes in. /privacy
+   is written for a reviewer, /help for a host who is hesitating, and they are
+   different lengths, but they cannot say different things about what Meetrao
+   reads, writes and keeps.
    ───────────────────────────────────────────────────────────────────────────── */
-
-const strip = (text: string) =>
-  text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 describe("what Meetrao keeps from a calendar, said consistently", () => {
   const help = readFileSync(path.join(process.cwd(), "src", "app", "help", "page.tsx"), "utf8");
@@ -133,7 +165,7 @@ describe("what Meetrao keeps from a calendar, said consistently", () => {
       expect(PAGE, `the policy no longer mentions ${phrase}`).toContain(phrase);
     }
     expect(PAGE).toMatch(/titles,\s+descriptions,\s+attendees\s+and\s+locations/);
-    expect(PAGE, "the policy does not say earlier Google tokens were deleted").toMatch(/revoked[\s\S]{0,80}tokens deleted/);
+    expect(PAGE).toContain('id="p-google-calendar"');
   });
 
   it("says emailed invites carry the meeting details", () => {
@@ -147,30 +179,38 @@ describe("what Meetrao keeps from a calendar, said consistently", () => {
     }
   });
 
-  /* No surface may promise or disclose a calendar scope Meetrao no longer holds.
-     Comments are stripped: an explanation of history is not a claim. */
-  it.each(["calendar.events", "calendar.freebusy", "userinfo.email"])("no longer requests %s", (scope) => {
-    expect(strip(PAGE), `the policy still names ${scope}`).not.toContain(scope);
-    expect(strip(help), `the help centre still names ${scope}`).not.toContain(scope);
-    expect(strip(terms), `the terms still name ${scope}`).not.toContain(scope);
+  /* Every surface that names a calendar scope names the narrow one. */
+  it.each([
+    ["policy", () => PAGE],
+    ["help", () => help],
+    ["terms", () => terms],
+  ] as const)("%s never names the broad calendar.events scope as one Meetrao asks for", (_name, text) => {
+    expect(strip(text())).not.toMatch(/calendar\.events(?!\.owned)/);
   });
 
-  it("does not promise to read a guest's RSVP any more", () => {
-    for (const [name, text] of [["policy", PAGE], ["help", help], ["terms", terms]] as const) {
-      expect(strip(text).toLowerCase(), `${name} still says Meetrao reads a guest's answer`).not.toMatch(
-        /whether (your|the) guest accepted/,
-      );
+  it("says Google reads back only the guest's answer, on the policy and the help page", () => {
+    expect(PAGE).toMatch(/accepted or declined/);
+    expect(help).toMatch(/whether your guest accepted/);
+  });
+
+  it("says a feed never writes, and Google writes only the booking's own events", () => {
+    expect(PAGE).toMatch(/Meetrao never writes to your calendar through it/);
+    expect(PAGE).toMatch(/only the events for your\s+bookings/);
+    expect(PAGE).toMatch(/never lists, searches or reads your other\s+events/);
+    expect(help).toMatch(/never lists,\s+searches or reads your other events/);
+  });
+
+  it("explains disconnecting, and revoking at Google", () => {
+    for (const [name, text] of [["policy", PAGE], ["help", help]] as const) {
+      expect(text, name).toMatch(/revokes Meetrao&rsquo;s\s+access at Google/);
     }
-  });
-
-  it("says Meetrao never writes to the calendar, on the policy and the help page", () => {
-    expect(PAGE).toMatch(/never writes to your calendar/);
-    expect(help).toMatch(/never writes to your calendar/);
+    expect(PAGE).toContain("https://myaccount.google.com/permissions");
   });
 
   it("keeps the help centre's feed, video and invite sections reachable from its contents", () => {
+    expect(help).toMatch(/\{ id: "google-calendar", icon: "calendar", label: "Google Calendar" \}/);
     expect(help).toMatch(/\{ id: "calendar", icon: "calendar", label: "Your calendar feed" \}/);
-    for (const id of ["calendar", "video", "invites"]) {
+    for (const id of ["google-calendar", "calendar", "video", "invites"]) {
       expect(help).toContain(`id="${id}"`);
     }
   });
@@ -182,10 +222,11 @@ describe("what Meetrao keeps from a calendar, said consistently", () => {
   });
 });
 
-/* No marketing copy may still promise the calendar.events scope. The
-   calendar-privacy guide is left out on purpose: it explains the scope as a
-   general fact about Google's API, not as something Meetrao asks for. */
-describe("marketing never promises the old Google Calendar integration", () => {
+/* Google Calendar is allow-listed until Google approves the scopes, and
+   Google asked that unverified scopes not be shown to production traffic, so
+   no marketing page may promise it yet. The calendar-privacy guide is left out
+   on purpose: it explains the scopes as a general fact about Google's API. */
+describe("marketing makes no Google Calendar promise while it is allow-listed", () => {
   const files = [
     ["lib/pricing.ts"],
     ["lib/comparisons.ts"],

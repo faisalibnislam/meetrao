@@ -76,10 +76,14 @@ describe("the email address", () => {
 describe("the Calendar tab", () => {
   const CAL = panel("CalendarPanel");
 
-  /* No OAuth any more: a feed address and a video link, nothing to connect. */
-  it("asks for a calendar feed and a video link, not a Google connection", () => {
+  /* Google Calendar first where Convex offers it (the allow-list), and the
+     feed and saved link always, exactly as before for everyone else. */
+  it("offers Google only when available, and always the feed and the video link", () => {
+    expect(CAL).toContain("{google.available ? (");
+    expect(CAL).toContain('<GoogleCalendarCard google={google} returnTo="/settings/calendar" failure={googleFailure} />');
     expect(CAL).toContain("<FeedForm feed={feed} />");
     expect(CAL).toContain("<VideoLinkForm initial={videoLink} />");
+    // The connect route is linked from the card, never from the panel itself.
     expect(CAL).not.toContain("/api/google/connect");
     expect(CAL).not.toContain("<Badge");
   });

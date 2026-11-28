@@ -24,7 +24,15 @@ vi.mock("@/lib/data/availability", () => ({
 vi.mock("@/lib/calendar/feed", () => ({
   feedStatus: async () => ({ connected: false, hint: null, state: null, fetchedAt: null, lastError: null }),
 }));
+/* Google Calendar is offered only where Convex says so (the allow-list). Off
+   by default here, which is what most hosts see until Google approves it. */
+const google = { available: false, connected: false, accountEmail: null as string | null, needsReconnect: false, lastError: null };
+vi.mock("@/lib/google/connection", () => ({
+  googleStatus: async () => ({ ...google }),
+  googleReady: (s: { connected: boolean; needsReconnect: boolean }) => s.connected && !s.needsReconnect,
+}));
 vi.mock("@/lib/actions/settings", () => ({
+  disconnectGoogleCalendar: async () => ({}),
   saveCalendarFeed: async () => ({}),
   refreshCalendarFeed: async () => ({}),
   removeCalendarFeed: async () => ({}),
@@ -89,6 +97,34 @@ describe("onboarding renders every step", () => {
     expect(html).not.toMatch(/See, edit and delete events/i);
     expect(html).toContain("/help#calendar");
   });
+  /* Where the allow-list lets the host in, Google comes first, says what each
+     permission is for before the click, and the feed stays as the other way. */
+  it("2 · offers Google Calendar first when it is available, with the feed beside it", async () => {
+    google.available = true;
+    try {
+      const html = await render("2");
+      expect(html).toContain("/api/google/connect?next=%2Fonboarding%2F2");
+      expect(html).toContain("Connect Google Calendar");
+      expect(html).toMatch(/free\/busy only, never what your events are/);
+      expect(html).toContain("/privacy#p-google");
+      expect(html.indexOf("Connect Google Calendar")).toBeLessThan(html.indexOf("private iCal address"));
+      expect(html).toMatch(/video meeting link/i);
+    } finally {
+      google.available = false;
+    }
+  });
+
+  it("5 · counts a Google connection as a calendar and as a video link", async () => {
+    Object.assign(google, { available: true, connected: true, accountEmail: "host@example.invalid" });
+    try {
+      const html = await render("5");
+      expect(html).toContain("Google Calendar connected");
+      expect(html).not.toContain("No video link yet");
+    } finally {
+      Object.assign(google, { available: false, connected: false, accountEmail: null });
+    }
+  });
+
   it("3 · first meeting", async () => expect(await render("3")).toMatch(/meeting/i));
   it("4 · availability", async () => expect(await render("4")).toContain("When are you free?"));
   it("5 · ready", async () => expect(await render("5")).toMatch(/ready|link/i));
