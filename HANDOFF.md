@@ -179,8 +179,8 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
   verbatim and irregular on purpose (`--ink-3` is `#66635C` for contrast; do not lighten it).
 - Deploy Convex before merging web changes that depend on it.
 - Secrets live in two places (Vercel and Convex); `setup:check` sees only the local file.
-- Google OAuth, two flows on one client (Google Cloud project `meetup-507707`, account faisal@airlystudio.com,
-  `authuser=1`): Sign in with Google (Convex Auth, `<deployment>.convex.site/api/auth/callback/google`, basic
+- Google OAuth, two flows on one client (Google Cloud project `meetup-507707`, under the owner's
+  Airly Studio Google account): Sign in with Google (Convex Auth, `<deployment>.convex.site/api/auth/callback/google`, basic
   profile only; do not touch) and Google Calendar (our `/api/google/callback` on the site origin, scopes exactly
   `calendar.events.owned`, `calendar.freebusy`, `userinfo.email`, listed once in `convex/lib/googleApi.ts`
   `CALENDAR_SCOPES`). The calendar scopes are sensitive and under Google review (submitted by the owner); until
@@ -270,7 +270,7 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
     "Video call", the Privacy feed section is live, and `/api/google/connect` returns 404.
 
 - **DNS and email (2026-11-27):** meetrao.com DNS moved from Vercel DNS to **Cloudflare** (Free plan, zone in the
-  faisalibnislam@gmail.com account; Namecheap nameservers `carol.ns.cloudflare.com` / `doug.ns.cloudflare.com`).
+  owner's Cloudflare account; Namecheap nameservers `carol.ns.cloudflare.com` / `doug.ns.cloudflare.com`).
   Web records are DNS-only: apex `A 76.76.21.21`, `www CNAME cname.vercel-dns.com`. Resend re-added meetrao.com
   (us-east-1, sending + receiving, all verified): `send`/`rsend` CNAMEs to `*.forge.rmta.net`, apex
   `MX 9 receive.forge.rmta.net`, same DKIM as before. Stale `_domainconnect` CNAME left in Cloudflare (harmless).
