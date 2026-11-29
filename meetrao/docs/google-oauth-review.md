@@ -4,6 +4,15 @@ Google Cloud project `meetup-507707` ("Meetrao"), OAuth client "Meetrao" (Web ap
 Prepared 2026-11-29 for the resubmission after Google's 2026-09-13 request for a new demo video and privacy
 disclosures. Keep this file current if scopes or screens change.
 
+## 0. Google Cloud state (2026-11-29)
+
+- Data access: `calendar.events.owned` (sensitive), `calendar.freebusy`, `userinfo.email`, `userinfo.profile`
+  (non-sensitive); justification (section 2) saved; demo video link still empty.
+- OAuth client redirect URIs: `https://meetrao.com/api/google/callback`, `http://localhost:3000/api/google/callback`,
+  and the two Convex sign-in callbacks. Calendar API enabled.
+- Production Convex `GOOGLE_CALENDAR_ALLOWLIST` holds the owner's account, one host and review@meetrao.com;
+  `GOOGLE_CALENDAR_PUBLIC` is unset. After approval, set `GOOGLE_CALENDAR_PUBLIC=true` on prod.
+
 ## 1. Scopes requested
 
 | Scope | Sensitivity | Used for |
@@ -41,8 +50,8 @@ Record with QuickTime (File → New Screen Recording) at 1080p or higher, with t
 whole time. Upload to YouTube as **Unlisted**. Narrate (or use on-screen captions) as written below. Use a Google
 test account that has a normal Google Calendar; a second address of yours works as the guest.
 
-Before recording: the host account must be on `GOOGLE_CALENDAR_ALLOWLIST` (it is, for faisalibnislam@gmail.com and
-review@meetrao.com), have one meeting type with location "Video call", and weekly hours that include tomorrow.
+Before recording: the host account must be on `GOOGLE_CALENDAR_ALLOWLIST` (the owner's account and
+review@meetrao.com are), have one meeting type with location "Video call", and weekly hours that include tomorrow.
 
 1. **App and OAuth client.** Show `https://meetrao.com`. Say: "This is Meetrao, a scheduling app, at meetrao.com.
    The OAuth client is project meetup-507707, client 'Meetrao'." Briefly show the Google Cloud → Clients page with
@@ -50,7 +59,8 @@ review@meetrao.com), have one meeting type with location "Video call", and weekl
 2. **Sign in.** Sign in to Meetrao as the host.
 3. **Connect.** Go to Settings → Calendar. Point at "What Meetrao uses it for" and read the two lines. Click
    **Connect Google Calendar**.
-4. **Consent screen.** Show Google's consent screen in full: the app name "Meetrao", the account, and each
+4. **Consent screen.** Google first shows its "Google hasn't verified this app" screen; keep it in the video
+   (Google requires it), click Advanced, then "Go to Meetrao (unsafe)". Then show the consent screen in full: the app name "Meetrao", the account, and each
    permission. Say: "Meetrao asks to see, create, change and delete events on calendars I own, and to see my
    free/busy availability, plus my email address." Hover or expand each permission. Click **Continue/Allow**.
 5. **Connected.** Back in Settings, show "Connected as <email>".
@@ -79,8 +89,12 @@ review@meetrao.com), have one meeting type with location "Video call", and weekl
 - Account: `review@meetrao.com` on https://meetrao.com/login. Password: set by the owner and entered only in the
   Google review form, never in this file. Email confirmation is already done; there is no 2-step, phone or payment
   step.
-- The account is on the Google Calendar allow-list and has a meeting type "Intro call" (Video call, 30 min) and
-  weekday hours.
+- The account is on the Google Calendar allow-list, has finished onboarding, and has a meeting type "Intro call"
+  (Video call, 30 min) and weekday hours 09:00-17:00 UTC. Booking page: https://meetrao.com/review/intro-call.
+  It has no saved video link on purpose: the Intro call becomes bookable once Google Calendar is connected (step 2),
+  because each booking then gets its own Google Meet link.
+- Until Google approves the scopes, the consent flow shows "Google hasn't verified this app"; choose Advanced, then
+  "Go to Meetrao (unsafe)".
 
 Steps for the reviewer:
 1. Sign in at https://meetrao.com/login with the test account.
