@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { cx } from "@/lib/cx";
 import { JsonLd } from "@/components/seo/json-ld";
 import { articleLd, breadcrumbLd, faqLd, graph } from "@/lib/seo";
+import { BUSINESS_MONTHLY, BUSINESS_YEARLY, PRO_MONTHLY, PRO_YEARLY } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Help Centre: how scheduling works",
@@ -193,7 +194,7 @@ const PANELS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "sliders",
     title: "Booking",
-    text: "Defaults applied to every new meeting you create, a starting duration and minimum notice, so you are not setting them each time.",
+    text: "Defaults applied to every new meeting you create (a starting duration and minimum notice), so you are not setting them each time.",
   },
   {
     icon: "palette",
@@ -237,7 +238,7 @@ const FAQS: [string, string][] = [
     "Can two people book the same slot?",
     "No. The slot is checked again at the moment of booking. If someone got there first, the second person is told immediately and nothing is scheduled.",
   ],
-  ["Do guests need an account?", "Never. They give a name, an email and optionally a note. That is all."],
+  ["Do guests need an account?", "No. They give a name, an email and, if they like, a note."],
   [
     "Why can I not sign in after signing up?",
     "Your email address is probably not confirmed yet. Check your inbox for the verification link, or ask for a new one from the waiting screen.",
@@ -248,7 +249,7 @@ const FAQS: [string, string][] = [
   ],
   [
     "What does it cost?",
-    "Nothing while Meetrao is in beta. If paid plans arrive we will email you first, and you would have to opt in, a free account is never billed automatically.",
+    `Taking bookings is free, with no card. Pro is ${PRO_YEARLY} or ${PRO_MONTHLY} and Business is ${BUSINESS_YEARLY} or ${BUSINESS_MONTHLY}; either begins only when you choose it and pay. A free account is never billed automatically.`,
   ],
   [
     "How do I get my data out?",
@@ -301,8 +302,8 @@ export default function HelpPage() {
         </h1>
         <p className="m-0 text-[15px] leading-[1.65] text-pretty text-ink-2">
           Meetrao replaces the back-and-forth of finding a time. You add your calendar feed once, describe the
-          meetings people can book, set the hours you are free, and share one link. Everything below explains a
-          section of the app, in the order you would meet it.
+          meetings people can book, set the hours you are free, and share one link. The sections below
+          follow the app in the order you meet it.
         </p>
       </div>
 
@@ -349,7 +350,7 @@ export default function HelpPage() {
             <h3>With an email address</h3>
             <p>
               Enter your name, work email and a password of at least 8 characters. We email you a confirmation
-              link straight away. <strong>You cannot use Meetrao until you click it</strong>. this stops anyone
+              link straight away. <strong>You cannot use Meetrao until you click it</strong>. This stops anyone
               signing up with an address that is not theirs.
             </p>
             <p>
@@ -360,7 +361,7 @@ export default function HelpPage() {
 
             <h3>With Google</h3>
             <p>
-              Continue with Google and you skip the confirmation step entirely. Google has already verified the
+              Continue with Google and you skip the confirmation step, because Google has already verified the
               address. You go straight to setup. Google shares only your name, email address and profile picture;
               signing in this way gives Meetrao no access to your calendar.
             </p>
@@ -448,8 +449,8 @@ export default function HelpPage() {
               Meetrao finds your conflicts from a calendar feed: a private address, in iCal (.ics) format, that
               your calendar publishes. You paste it in once, at step two of setup or any time from{" "}
               <strong>Settings → Calendar</strong>. It works with Google Calendar, Outlook, iCloud and any other
-              calendar that publishes an .ics feed. A feed needs no access to your calendar account: it is the way
-              to go for Outlook and iCloud, or if you would rather not connect Google.
+              calendar that publishes an .ics feed. A feed needs no access to your calendar account. Use it for Outlook and
+              iCloud, or if you would rather not connect Google.
             </p>
 
             <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-[12px]">
@@ -545,8 +546,8 @@ export default function HelpPage() {
             <p>
               Four cards summarise where things stand: how many meetings are <strong>Upcoming</strong>, when your{" "}
               <strong>Next meeting</strong> is and with whom, how many <strong>Active meetings</strong> can be
-              booked from your link, and your average <strong>reply time</strong>, how long people take to book
-              after opening your link.
+              booked from your link, and your average <strong>reply time</strong> (how long people take to book
+              after opening your link).
             </p>
             <p>
               Below that, <strong>Today</strong> lists what is happening now, each row with a <em>Join</em>{" "}
@@ -568,12 +569,12 @@ export default function HelpPage() {
             <h2 id="meetings">Meetings: what people can book</h2>
             <p>
               A &ldquo;meeting&rdquo; is a type of appointment, not a single booking. Most people have two or
-              three, a short intro call, a standard consultation, a longer deep dive. Each has its own link.
+              three: a short intro call, a standard consultation, a longer deep dive. Each has its own link.
             </p>
 
             <h3>Creating one</h3>
             <p>
-              Give it a name guests will recognise and a description, both appear on your booking page. Pick a
+              Give it a name guests will recognise and a description; both appear on your booking page. Pick a
               duration (15, 30, 45 or 60 minutes), and where it happens: a video call using the{" "}
               <a href="#video">video link</a> you saved, a phone call, or an address.
             </p>
@@ -605,7 +606,7 @@ export default function HelpPage() {
             <h2 id="availability">Availability: when you are free</h2>
             <p>One weekly schedule covers all your meetings. Tick the days you work and set the hours for each.</p>
             <p>
-              A day can have more than one range, <em>Add hours</em> lets you set 9:00–12:00 and 14:00–17:00 so
+              A day can have more than one range: <em>Add hours</em> lets you set 9:00–12:00 and 14:00–17:00 so
               nobody books over lunch. Unticking a day marks it Unavailable but keeps its hours, so switching it
               back on later takes one click.
             </p>
@@ -699,8 +700,7 @@ export default function HelpPage() {
             </p>
             <p>
               Days you do not work are dimmed. They pick a date, then a time from the slots that are genuinely
-              open, then give a name, an email and (if they want) a short note. That is the whole flow: two
-              taps and a form.
+              open, then give a name, an email and (if they want) a short note.
             </p>
             <p>
               Their confirmation email carries a calendar invite, so the meeting goes onto their calendar with
@@ -725,9 +725,9 @@ export default function HelpPage() {
             <h3>Your logo</h3>
             <p>
               Upload a PNG, JPG or WEBP under 1&nbsp;MB and it appears at the top of your booking page in
-              place of the Meetrao mark. It is shown about a third larger than our own mark, ours is a
-              wordmark drawn to sit quietly, and most logos are square or near-square, which reads as half
-              the size at the same height. A wide logo still works better than a tall one, and the file you
+              place of the Meetrao mark. It is shown about a third larger than our own mark, because ours is a
+              wordmark and most logos are square or near-square, which read as half the size at the same
+              height. A wide logo still works better than a tall one, and the file you
               would put in an email signature is usually the right one. SVG
               is not accepted: an SVG can contain a script, and one served from our storage would run on our
               domain. Export a PNG at two or three times the size you need and it will stay crisp.
@@ -735,7 +735,7 @@ export default function HelpPage() {
 
             <h3>Your colours</h3>
             <p>
-              You pick two: an accent and a page background. Everything else is worked out from them, the
+              You pick two: an accent and a page background. Everything else is worked out from them: the
               chosen date in the calendar, the confirm button, the highlights, the links, the focus rings,
               the panels and every border. You do not set those individually, and there is no way to end up
               with a page where five shades disagree.
@@ -745,24 +745,23 @@ export default function HelpPage() {
               badges.
             </p>
             <p>
-              <strong>The background</strong> is the page behind the booking card. Leave it alone and we use
-              a pale wash of your accent, which is usually what you want. The point is that none of
-              Meetrao&rsquo;s own palette is left on the page either way. Our warm grey, our cream panels and
+              <strong>The background</strong> is the page behind the booking card. If you leave it, we use
+              a pale wash of your accent. Either way, none of
+              Meetrao&rsquo;s own palette is left on the page. Our warm grey, our cream panels and
               our green are all replaced the moment you choose anything at all, including on the cookie
               notice.
             </p>
             <p>
               Dark backgrounds work. The booking card itself stays white, because that is what a form is
-              read on, and the few pieces of text that sit directly on the page, the legal links in the
-              footer, the small label beside your logo, switch to a light colour to suit. You do not have
-              to think about it.
+              read on, and the few pieces of text that sit directly on the page (the legal links in the
+              footer, the small label beside your logo) switch to a light colour to suit.
             </p>
             <p>
               <strong>The text on top is chosen for you, by measurement.</strong> A yellow button gets dark
               text and a navy one gets white, because a readable page matters more than a consistent one.
               The same colour used as text (a link, say) is darkened until it is readable on white, which
               is why a bright brand looks slightly deeper where it appears as words than where it appears as
-              a button. That is deliberate, and it is what keeps the page legible for everyone.
+              a button.
             </p>
             <p>
               Two kinds of colour are refused, each with a reason shown. A colour too close to white
@@ -800,14 +799,14 @@ export default function HelpPage() {
 
             <h3>Three steps</h3>
             <p>
-              <strong>One.</strong> Type the name you want to use, a subdomain such as{" "}
+              <strong>One.</strong> Type the subdomain you want to use, such as{" "}
               <code>meeting.yourcompany.com</code> or <code>book.yourcompany.com</code>, and press{" "}
               <strong>Claim</strong>. A domain can belong to one Meetrao account, so claiming it holds it
               for you.
             </p>
             <p>
-              <strong>Two.</strong> Add the CNAME record we show you at whoever manages your DNS, your
-              registrar, Cloudflare, your hosting provider. It points the subdomain at us.
+              <strong>Two.</strong> Add the CNAME record we show you at whoever manages your DNS (your
+              registrar, Cloudflare or your hosting provider). It points the subdomain at us.
             </p>
             <p>
               <strong>Three.</strong> Press <strong>Check DNS</strong>. DNS usually takes a few minutes and
@@ -821,7 +820,7 @@ export default function HelpPage() {
             </p>
             <ul>
               <li>
-                <code>meeting.yourcompany.com/your-name/intro</code>, one of your meetings on your own
+                <code>meeting.yourcompany.com/your-name/intro</code>: one of your meetings on your own
                 domain. This is the one to put in a signature.
               </li>
               <li>
@@ -835,8 +834,7 @@ export default function HelpPage() {
             </ul>
             <p>
               Your meetrao.com meeting links keep working the whole time, so anything already shared or
-              printed is safe. Search engines are told your domain is the real address, which is the point of having
-              one. Confirmation links in emails to guests, and the legal pages, are served unchanged on your
+              printed is safe. Search engines are told your domain is the real address. Confirmation links in emails to guests, and the legal pages, are served unchanged on your
               domain.
             </p>
             <p>

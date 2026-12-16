@@ -6,11 +6,10 @@ import { DENIALS, INCLUDED, LIMITS, PRICING_FAQ, WHY } from "./pricing";
 /* ─────────────────────────────────────────────────────────────────────────────
    The free claim, and the qualifier it must never be separated from.
 
-   Terms §5 says Meetrao is free *while it is in beta* and that paid plans are
-   intended later. Every "free" on the marketing side is therefore a claim about
-   today, and the honest version of it needs three parts: free now, an existing
-   account is never billed automatically, and you would be emailed and have to
-   opt in first.
+   Terms §5 says taking bookings is free and that Pro and Business are paid
+   plans you opt into. Every "free" on the marketing side is therefore a claim
+   about today, and the honest version of it needs its qualifier: a free account
+   is never billed automatically, and a paid plan begins only when you choose it.
 
    The failure this guards is not a lie told on purpose. It is the sentence a
    future copy pass shortens ("free, forever" is two characters cheaper than

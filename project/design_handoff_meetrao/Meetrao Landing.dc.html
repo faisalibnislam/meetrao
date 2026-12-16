@@ -254,8 +254,8 @@
         <h2 style="margin:0;font-family:var(--serif);font-size:clamp(30px,4.2vw,50px);font-weight:400;line-height:1.03;letter-spacing:-0.02em;color:#fff;text-wrap:balance">Scheduling shouldn't be a conversation.</h2>
         <p style="margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,0.78);max-width:44ch;text-wrap:pretty">Timezone confusion, double bookings, meetings that slip a week waiting on a reply. It repeats for every meeting, with every person.</p>
         <div style="display:flex;flex-direction:column;gap:2px;padding-top:8px">
-          <span style="font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1.05;color:rgba(255,255,255,0.55)">You don't need another thread.</span>
-          <span style="font-family:var(--serif);font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-0.02em;color:#fff">You need one link.</span>
+          <span style="font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1.05;color:rgba(255,255,255,0.55)">Skip the thread.</span>
+          <span style="font-family:var(--serif);font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-0.02em;color:#fff">Send one link.</span>
         </div>
       </div>
 
@@ -291,7 +291,7 @@
     <div data-reveal="3" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;opacity:0;transform:translateY(16px);transition:opacity 620ms cubic-bezier(.22,1,.36,1),transform 620ms cubic-bezier(.22,1,.36,1)">
       <div style="display:flex;flex-direction:column;gap:11px;max-width:640px;min-width:0">
         <span style="display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent)"><span style="width:18px;height:2px;border-radius:1px;background:var(--accent);flex:none"></span>How it works</span>
-        <h2 style="margin:0;font-family:var(--serif);font-size:clamp(30px,4.2vw,50px);font-weight:400;line-height:1.03;letter-spacing:-0.02em;color:var(--ink);text-wrap:balance">One link. One booking. Zero back-and-forth.</h2>
+        <h2 style="margin:0;font-family:var(--serif);font-size:clamp(30px,4.2vw,50px);font-weight:400;line-height:1.03;letter-spacing:-0.02em;color:var(--ink);text-wrap:balance">One link, and no back-and-forth.</h2>
       </div>
       
     </div>
@@ -846,7 +846,7 @@
     <div style="max-width:1200px;margin:0 auto;padding:64px 26px">
     <div data-reveal="14" style="display:flex;flex-direction:column;gap:11px;max-width:620px;opacity:0;transform:translateY(16px);transition:opacity 620ms cubic-bezier(.22,1,.36,1),transform 620ms cubic-bezier(.22,1,.36,1)">
       <span style="display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent)"><span style="width:18px;height:2px;border-radius:1px;background:var(--accent);flex:none"></span>FAQ</span>
-      <h2 style="margin:0;font-family:var(--serif);font-size:clamp(28px,3.8vw,44px);font-weight:400;line-height:1.04;letter-spacing:-0.02em;color:var(--ink)">Questions people actually ask.</h2>
+      <h2 style="margin:0;font-family:var(--serif);font-size:clamp(28px,3.8vw,44px);font-weight:400;line-height:1.04;letter-spacing:-0.02em;color:var(--ink)">Questions people ask.</h2>
     </div>
 
     <div style="{{ faqGridStyle }}">
@@ -1212,7 +1212,7 @@ class Component extends DCLogic {
       ['buffer', 'Can I add buffer time?', 'Yes — a buffer either side, a minimum notice period so nobody grabs the next ten minutes, and a booking window limiting how far ahead people can book.'],
       ['cancel', 'Can people cancel or reschedule?', 'Both sides can cancel, and the other party is notified with the event removed and the slot reopened. Rescheduling is not built yet — cancel and book a new time.'],
       ['private', 'Is my calendar private?', 'Meetrao reads only whether a period is busy or free. Never event titles, guests, descriptions, locations or attachments. Disconnect any time from Settings.'],
-      ['who', 'Who is Meetrao for?', 'Anyone whose work starts with a conversation — freelancers, consultants, agencies, sales teams, coaches and remote teams.'],
+      ['who', 'Who is Meetrao for?', 'Anyone whose work starts with a conversation: freelancers, consultants, agencies, sales teams, coaches and remote teams.'],
       ['compare', 'How does it compare with paid tools?', 'Meetrao does the core job and does not charge for it. It is deliberately narrow: one calendar provider, one meeting location, one weekly schedule. If you need payments, round-robin booking or CRM integrations, a paid tool will serve you better.']
     ];
 
@@ -1507,7 +1507,7 @@ class Component extends DCLogic {
         const n = Object.keys(s.availOn).filter(k => s.availOn[k]).length;
         return n === 0
           ? 'No days selected — your link would show no times at all.'
-          : n + (n === 1 ? ' day' : ' days') + ' a week. Tick a day off and watch it grey out — it is live.';
+          : n + (n === 1 ? ' day' : ' days') + ' a week. Tick a day off and watch it grey out.';
       })(),
 
       /* ── stage 03 · booking page ── */
@@ -1670,7 +1670,7 @@ class Component extends DCLogic {
 
       after: [
         ['01', 'Share your link', 'One URL, in an email signature or a DM.', '\uf0c1'],
-        ['02', 'They pick a time', 'Only times you are genuinely free, in their timezone.', '\uf133'],
+        ['02', 'They pick a time', 'Only times you are free, in their timezone.', '\uf133'],
         ['03', 'Booked', 'On both calendars, with a Meet link attached.', '\uf00c']
       ].map(([n, label, text, glyph], i) => ({
         key: n, n, label, text, glyph,

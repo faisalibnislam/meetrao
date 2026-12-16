@@ -51,7 +51,7 @@ const TOC: TocEntry[] = [
 ];
 
 const SHORT_VERSION = [
-  "From your calendar we use only when you are busy: never what your other meetings are about.",
+  "From your calendar we use only when you are busy, never what your other meetings are about.",
   "Connecting Google Calendar is optional. If you do, Meetrao manages only the events it creates for your bookings.",
   "We do not sell your data, or your guests' data, to anyone.",
   "We never use your data or your guests' data to train machine-learning models.",
@@ -117,7 +117,7 @@ export default function PrivacyPage() {
         <DocHeader
           eyebrow="Privacy Policy"
           title="What we collect, and what we don't"
-          intro="Meetrao needs to know when you are busy to do its job. That is still trust, so this page is specific about what we take, what we leave alone, and who else touches it. No vague language about “improving your experience”."
+          intro="Meetrao needs to know when you are busy to do its job. This page sets out exactly what we take, what we leave alone, and who else touches it."
           meta={[`Last updated ${UPDATED}`, `Data controller: ${OPERATOR_NAME}, Alexandria, Virginia, USA`]}
         />
 
@@ -158,19 +158,19 @@ export default function PrivacyPage() {
         <h3>From you, the host</h3>
         <ul>
           <li>
-            <strong>Account details</strong>, your name, email address, password (stored hashed, never in
+            <strong>Account details</strong>: your name, email address, password (stored hashed, never in
             readable form), and whether your email is confirmed.
           </li>
           <li>
-            <strong>Profile</strong>, job title, username and profile photo if you add one. Your name, title
+            <strong>Profile</strong>: job title, username and profile photo if you add one. Your name, title
             and photo are shown publicly on your booking page.
           </li>
           <li>
-            <strong>Your setup</strong>, meeting names and descriptions, durations, booking rules, weekly
+            <strong>Your setup</strong>: meeting names and descriptions, durations, booking rules, weekly
             availability and your timezone. We detect your timezone from your browser and you can change it.
           </li>
           <li>
-            <strong>Notification preferences</strong>, the switches in Settings that decide which emails we
+            <strong>Notification preferences</strong>: the switches in Settings that decide which emails we
             send you.
           </li>
           <li>
@@ -190,14 +190,14 @@ export default function PrivacyPage() {
         <h3>From your guests</h3>
         <ul>
           <li>
-            <strong>Name and email</strong>, required to confirm a booking and send the invitation.
+            <strong>Name and email</strong>: required to confirm a booking and send the invitation.
           </li>
           <li>
-            <strong>An optional note</strong>, whatever they choose to type. It is passed to you and included
+            <strong>An optional note</strong>: whatever they choose to type. It is passed to you and included
             in your notification email.
           </li>
           <li>
-            <strong>Their timezone</strong>, detected in the browser so times display correctly for them.
+            <strong>Their timezone</strong>: detected in the browser so times display correctly for them.
           </li>
         </ul>
 
@@ -213,13 +213,13 @@ export default function PrivacyPage() {
 
         <h3>Automatically, when you visit the website</h3>
         <p>
-          We count page views on the public pages, the home page, this one, the Terms, Help, Support, the
+          We count page views on the public pages: the home page, this one, the Terms, Help, Support, the
           sign-in pages and public booking pages. It works without cookies and without storing anything on your
           device. For each page view we record:
         </p>
         <ul>
           <li>the path of the page, with the query string removed before it is stored;</li>
-          <li>the host of the site you arrived from, if any, &ldquo;google.com&rdquo;, never the full address;</li>
+          <li>the host of the site you arrived from, if any (such as &ldquo;google.com&rdquo;), never the full address;</li>
           <li>a country, and sometimes a region and city, derived by our host from your IP address;</li>
           <li>whether you are on a phone, a tablet or a desktop, and which browser and operating system family;</li>
           <li>
@@ -272,8 +272,8 @@ export default function PrivacyPage() {
 
         <h3 id="p-calendar-feed">Calendar feed</h3>
         <p>
-          The alternative for Outlook, iCloud or any calendar, or if you would rather not connect Google. If you
-          add one, here is exactly what happens.
+          A feed is the alternative for Outlook, iCloud or any other calendar, or if you would rather not
+          connect Google.
         </p>
         <p>
           <strong>What you give us.</strong> The private address of a calendar feed in iCal (.ics) format, such
@@ -372,7 +372,7 @@ export default function PrivacyPage() {
         </div>
         <p>
           <strong>Nobody else.</strong> Google user data is not sold, rented or traded. It is not shared with
-          advertisers, ad networks, data brokers or analytics providers, Google Analytics receives none of it.
+          advertisers, ad networks, data brokers or analytics providers; Google Analytics receives none of it.
           It is not used to develop, improve or train generalised or general-purpose artificial intelligence or
           machine-learning models, by us or by any provider above. The only disclosures outside this list are
           where the law compels us, or where it is strictly necessary to protect the service or someone&rsquo;s
@@ -382,8 +382,8 @@ export default function PrivacyPage() {
         <h3 id="p-google-protect">How we protect Google user data</h3>
         <ul>
           <li>
-            <strong>Encrypted in transit.</strong> Every connection, browser to Meetrao, Meetrao to Google,
-            Meetrao to its database, uses TLS. The site is served over HTTPS only.
+            <strong>Encrypted in transit.</strong> Every connection (browser to Meetrao, Meetrao to Google,
+            Meetrao to its database) uses TLS. The site is served over HTTPS only.
           </li>
           <li>
             <strong>Encrypted at rest.</strong> Our database provider encrypts stored data at rest with AES-256,
@@ -412,7 +412,7 @@ export default function PrivacyPage() {
             fault.
           </li>
           <li>
-            <strong>Revoked, not just forgotten.</strong> Disconnecting Google Calendar, or deleting your account,
+            <strong>Revoked at Google.</strong> Disconnecting Google Calendar, or deleting your account,
             revokes Meetrao&rsquo;s access at Google and deletes the stored tokens. You can also revoke it yourself
             from your Google Account at any time.
           </li>
@@ -445,7 +445,7 @@ export default function PrivacyPage() {
           </a>
          , including the Limited Use requirements.
         </p>
-        <p>In plain terms, and specifically:</p>
+        <p>In plain terms:</p>
         <ul>
           <li>
             we use Google user data only to sign you in and run your account and, if you connect Google Calendar,
@@ -508,13 +508,12 @@ export default function PrivacyPage() {
         <p>
           Google Analytics is the one item on that list that does not run unless you allow it, and it is the only
           one that receives anything about you before you have an account. It receives no Google user data at
-          all, <a href="#p-google-share">who receives that, and what each one gets</a>, is set out in section 4.
+          all. <a href="#p-google-share">Who receives that, and what each one gets</a>, is set out in section 4.
         </p>
         <p>
           The people you meet with also see things: your guest sees your name, title, photo, meeting details and
           the times you are free, and your video link if the meeting is a video call; you see your
-          guest&rsquo;s name, email and note. That exchange is the point
-          of the product.
+          guest&rsquo;s name, email and note.
         </p>
         <p>
           We will disclose data if the law requires it, and to protect the service or someone&rsquo;s safety. If
@@ -551,8 +550,8 @@ export default function PrivacyPage() {
           automatically after 400 days.
         </p>
         <p>
-          Two caveats, both narrow. Encrypted backups may hold deleted data for a short window before they rotate
-          out. And where the law requires us to retain a record, we keep only that record and only for as long as
+          Encrypted backups may hold deleted data for a short window before they rotate
+          out. Where the law requires us to retain a record, we keep only that record and only for as long as
           required.
         </p>
 
@@ -569,11 +568,11 @@ export default function PrivacyPage() {
         <p>
           <strong>If you are in the EU or UK</strong>, you also have the right to object to processing, to
           restrict it, to data portability, and to withdraw consent at any time. You can complain to your
-          national data protection authority, for the UK, the ICO.
+          national data protection authority (in the UK, the ICO).
         </p>
         <p>
           <strong>If you are in California</strong>, you have the right to know what we collect, to delete it, to
-          correct it, and to opt out of sale or sharing, although we do not sell or share personal information
+          correct it, and to opt out of sale or sharing. We do not sell or share personal information
           as those terms are defined, so there is nothing to opt out of.
         </p>
         <p>
@@ -586,7 +585,7 @@ export default function PrivacyPage() {
           Traffic is encrypted in transit with TLS, and our database provider encrypts its storage at rest.
           Passwords are hashed and never stored readably. Your Google Calendar tokens and your calendar feed
           address are readable only by
-          internal database functions that no client can call, and is never returned to any browser in full,
+          internal database functions that no client can call, and are never returned to any browser in full,
           including yours. Every request is authorised against the signed-in account before it
           reads a single row, so one person&rsquo;s bookings are not reachable from another&rsquo;s session.
           Email addresses have to be confirmed before an account works, which keeps someone from signing up as
@@ -618,9 +617,9 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>Google Analytics.</strong> We may run Google Analytics to understand which pages get read.
-          Google Analytics does set cookies, so it loads <em>only</em> if you press Accept on the banner, before
+          Google Analytics does set cookies, so it loads <em>only</em> if you press Accept on the banner. Before
           that, no script from Google is on the page and no request reaches Google at all. Pressing &ldquo;No
-          thanks&rdquo; keeps it off, and costs you nothing: the site behaves identically. If Google Analytics is
+          thanks&rdquo; keeps it off, and the site behaves exactly the same. If Google Analytics is
           not switched on for this site, no banner appears, because there is nothing to consent to.
         </p>
         <p>You can change your mind whenever you like:</p>

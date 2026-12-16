@@ -67,7 +67,7 @@ const BEFORE: [string, boolean][] = [
 
 const AFTER: [string, string, string, IconName][] = [
   ["01", "Share your link", "One URL, in an email signature or a DM.", "link"],
-  ["02", "They pick a time", "Only times you are genuinely free, in their timezone.", "calendar"],
+  ["02", "They pick a time", "Only times you are free, in their timezone.", "calendar"],
   ["03", "Booked", "A calendar invite for both of you, with your video link in it.", "check"],
 ];
 
@@ -124,10 +124,10 @@ export default function ProductPage() {
               </p>
               <div className="flex flex-col gap-[2px] pt-[8px]">
                 <span className="font-serif text-[clamp(26px,3.2vw,38px)] leading-[1.05] text-white/55">
-                  You don&rsquo;t need another thread.
+                  Skip the thread.
                 </span>
                 <span className="font-serif text-[clamp(30px,4vw,46px)] leading-[1.05] tracking-[-0.02em] text-white">
-                  You need one link.
+                  Send one link.
                 </span>
               </div>
             </div>

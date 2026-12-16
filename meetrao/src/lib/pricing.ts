@@ -215,17 +215,17 @@ export const PRICING_FAQ: readonly (readonly [string, string, string])[] = [
   [
     "forever",
     "Is it free forever?",
-    'We will not promise "forever". Nobody can, and a promise that cannot be kept is worth less than none. What the Terms commit to instead: a free account is never billed automatically, and Pro or Business begins only when you opt in and complete a payment. If a change to the Terms materially affects you, you are told by email at least 14 days before it takes effect. If you chose not to pay, you could export your data and close the account.',
+    'We will not promise "forever". Nobody can. What the Terms commit to instead: a free account is never billed automatically, and Pro or Business begins only when you opt in and complete a payment. If a change to the Terms materially affects you, you are told by email at least 14 days before it takes effect. If you chose not to pay, you could export your data and close the account.',
   ],
   [
     "catch",
     "So what is the catch?",
-    "The limits, and they are listed above rather than discovered later: busy times from a calendar feed rather than a live connection, no payments, no Zoom, Meet or Teams integration, round-robin without collective availability, and email-only reminders. None of the plans lifts those, so paying will not fix one, and Free is not a trial of something better. If you need one of those five things, Meetrao is the wrong choice and this page would rather say so now.",
+    "The limits listed above: busy times from a calendar feed rather than a live connection, no payments, no Zoom, Meet or Teams integration, round-robin without collective availability, and email-only reminders. None of the plans lifts those, so paying will not fix one, and Free is not a trial of something better. If you need one of those five things, Meetrao is the wrong choice.",
   ],
   [
     "data",
     "Am I the product?",
-    "No. Meetrao does not sell data, does not run ads, and does not share your calendar with anyone. From your calendar feed it keeps only busy start and end times, never event titles, descriptions, attendees or locations, and it never asks for access to your Google account's calendar. Removing the feed in Settings deletes the address and the busy times kept from it.",
+    "No. Meetrao does not sell data, does not run ads, and does not share your calendar with anyone. From your calendar feed it keeps only busy start and end times, never event titles, descriptions, attendees or locations, and a feed needs no access to your Google account. Connecting Google Calendar is optional. Removing the feed in Settings deletes the address and the busy times kept from it.",
   ],
   [
     "limits",

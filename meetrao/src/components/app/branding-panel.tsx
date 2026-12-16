@@ -455,7 +455,7 @@ export function BrandingPanel({
           {!pro ? <Badge tone="off" dot={false}>Pro</Badge> : null}
         </div>
         <Help>
-          One colour. Buttons, the chosen date and every highlight are worked out from it, and the text on
+          Buttons, the chosen date and every highlight are worked out from this one colour, and the text on
           top is picked so a guest can read it.
         </Help>
 
@@ -532,7 +532,7 @@ export function BrandingPanel({
           {!pro ? <Badge tone="off" dot={false}>Pro</Badge> : null}
         </div>
         <Help>
-          The page behind the booking card. Leave it alone and we use a pale wash of your colour, either
+          The page behind the booking card. If you leave it, we use a pale wash of your colour. Either
           way, none of Meetrao&rsquo;s own palette is left on the page. Dark backgrounds work: the few
           pieces of text drawn on the page flip to suit.
         </Help>
@@ -611,7 +611,7 @@ export function BrandingPanel({
 
         <Help>
           Point a name you own at us and your booking page answers there. Add the record below and we will
-          check it, DNS usually takes a few minutes.
+          check it. DNS usually takes a few minutes.
         </Help>
 
         {/* What the link actually becomes, both ways round. Written out

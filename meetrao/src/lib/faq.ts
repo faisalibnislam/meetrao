@@ -40,7 +40,7 @@ export const FAQS: [string, string, string][] = [
   [
     "forever",
     "Will the free plan stay free?",
-    'We cannot honestly promise "forever", and the Terms say so rather than burying it. What we do commit to: a free account is never billed automatically. A paid plan begins only when you choose it, and if you cancel it runs to the end of the period you paid for.',
+    'We cannot promise "forever", and the Terms say so. What we do commit to: a free account is never billed automatically. A paid plan begins only when you choose it, and if you cancel it runs to the end of the period you paid for.',
   ],
   [
     "account",
@@ -50,7 +50,7 @@ export const FAQS: [string, string, string][] = [
   [
     "google",
     "Does it work with Google Calendar?",
-    "Yes, and with Outlook, iCloud and any calendar that publishes an .ics feed. You paste your calendar's private feed address in Settings and Meetrao checks it for busy times. Google can take a few hours to update its feed, so an event you have just added may not block a slot straight away. Meetrao never asks for access to your Google account's calendar.",
+    "Yes, and with Outlook, iCloud and any calendar that publishes an .ics feed. You paste your calendar's private feed address in Settings and Meetrao checks it for busy times. Google can take a few hours to update its feed, so an event you have just added may not block a slot straight away. A feed needs no access to your Google account. Connecting Google Calendar directly is optional, and is opening to accounts gradually.",
   ],
   [
     "meet",
@@ -85,12 +85,12 @@ export const FAQS: [string, string, string][] = [
   [
     "private",
     "Is my calendar private?",
-    "From your calendar feed Meetrao keeps only busy start and end times, never event titles, descriptions, attendees or locations. The feed address is stored privately and shown masked. It never asks for access to your calendar account and never writes to it. Remove the feed any time from Settings, and the address and the busy times kept from it are deleted.",
+    "From your calendar feed Meetrao keeps only busy start and end times, never event titles, descriptions, attendees or locations. The feed address is stored privately and shown masked. Reading a feed needs no access to your calendar account and never writes to it. Remove the feed any time from Settings, and the address and the busy times kept from it are deleted.",
   ],
   [
     "who",
     "Who is Meetrao for?",
-    "Anyone whose work starts with a conversation, freelancers, consultants, agencies, sales teams, coaches and remote teams.",
+    "Anyone whose work starts with a conversation: freelancers, consultants, agencies, sales teams, coaches and remote teams.",
   ],
   [
     "compare",

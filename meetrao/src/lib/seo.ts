@@ -11,7 +11,7 @@ import { siteUrl } from "@/lib/env";
    convenient, because it is also what an honest page says.
 
    Every claim here has to survive being read next to /terms. Terms §5 says
-   Meetrao is free during beta and that paid plans may follow. So nothing on
+   taking bookings is free and Pro and Business are opt-in paid plans. So nothing on
    this page says "free forever": it says free, no card, no trial countdown, and
    an Offer of 0 that is true today. Structured data that contradicts your own
    Terms is the kind of thing that loses a rich result and deserves to.
@@ -178,7 +178,7 @@ export function softwareApplicationLd(): Json {
       availability: "https://schema.org/InStock",
       description:
         "Free to use. No credit card, no trial period and no per-seat pricing. " +
-        "If paid plans are ever introduced, existing accounts are told first and have to opt in.",
+        "Paid plans (Pro and Business) begin only when you choose one; a free account is never billed automatically.",
     },
     featureList: [
       "One public booking link per person",

@@ -52,8 +52,8 @@ export default async function CancelPage({ params }: { params: Promise<{ referen
         </div>
 
         <p className="m-0 text-[13.5px] leading-[1.55] text-pretty text-ink-2">
-          {booking.hostName.split(" ")[0]} will be notified, the calendar event is removed, and the time opens
-          back up for someone else.
+          We&rsquo;ll let {booking.hostName.split(" ")[0]} know and remove the calendar event. The time opens up
+          for someone else.
         </p>
 
         <form action={cancelAsGuest} className="flex flex-wrap gap-[10px] pt-[2px]">

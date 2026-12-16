@@ -96,7 +96,7 @@ export const CALENDLY: Comparison = {
     ["It does considerably more", "Payments at booking, collective scheduling, routing forms, several video providers, SMS reminders, and a long list of integrations. Meetrao has round-robin team links and none of the rest, and is not planning most of them."],
     ["Calendars connected live", "Google, Outlook, iCloud and Exchange connected directly, and six of them at once on a paid plan. Meetrao reads one calendar feed, which can lag behind an event you have just added."],
     ["Reminders you control", "Calendly lets you decide how many reminders go out, when, and whether by email or SMS. Meetrao sends two, by email, the day before and an hour before, and there is no setting for it."],
-    ["A bigger organisation behind it", "Calendly has a large support organisation and an uptime commitment. Meetrao is run by Space Cherries LLC, a small company, and this page would be dishonest if it pretended otherwise."],
+    ["A bigger organisation behind it", "Calendly has a large support organisation and an uptime commitment. Meetrao is run by Space Cherries LLC, a small company."],
   ],
   meetraoWins: [
     ["No limit that exists to sell you something", "Taking bookings is free and has no cap on it. The paid tier adds a domain, branding and team links, not the ability to book."],
@@ -146,7 +146,7 @@ export const CAL_COM: Comparison = {
     "stronger product, and which one to pick.",
   summary: [
     "Cal.com is the most capable free scheduler most people can name. Its individual plan is genuinely generous (unlimited event types and unlimited calendar connections), and on a feature count it beats Meetrao comfortably.",
-    "So this page is not going to claim Meetrao does more. It does less, deliberately: one calendar feed, one meeting location, one weekly schedule, and a single screen for each of them. Cal.com's power comes with the surface area that power needs.",
+    "Meetrao does less, deliberately: one calendar feed, one meeting location, one weekly schedule, and a single screen for each of them. Cal.com's extra features come with the settings to match.",
     "Pick Meetrao if the shortest path from “I need a booking link” to having one matters more to you than what the tool could do later. Pick Cal.com if you want room to grow into it.",
   ],
   rows: [
@@ -167,8 +167,8 @@ export const CAL_COM: Comparison = {
     { feature: "Settings to get through before your first link", meetrao: "Three screens", them: "More", edge: "meetrao" },
   ],
   theirWins: [
-    ["More of everything", "Routing forms, workflows, several calendar providers, several video providers, payments, collective scheduling. On features this is not close, and pretending otherwise would waste your time."],
-    ["Self-hosting", "You can run Cal.com on your own infrastructure, which is a thing Meetrao cannot offer at any price and is the right answer for anybody whose data cannot leave their own servers."],
+    ["More of everything", "Routing forms, workflows, several calendar providers, several video providers, payments, collective scheduling. On features it is not close."],
+    ["Self-hosting", "You can run Cal.com on your own infrastructure. Meetrao cannot offer that at any price, and self-hosting is the right answer for anybody whose data cannot leave their own servers."],
     ["Teams", "Cal.com has the full set: round-robin, collective availability, routing, per-team billing. Meetrao has a round-robin team link and stops there."],
     ["A bigger company behind it", "Cal.com is a funded company with a roadmap and a support function. Meetrao is run by Space Cherries LLC, a small company, which is the whole reason the free plan can be what it is and also the reason to think twice."],
   ],
@@ -176,7 +176,7 @@ export const CAL_COM: Comparison = {
     ["Less to set up", "Paste your calendar feed, describe one meeting, tick your hours. Three screens and the link works."],
     ["One obvious way to do each thing", "There is one weekly schedule, one meeting location and one calendar. Fewer choices is the feature, and it is the wrong feature for some people."],
     ["Your own branding without a per-seat plan", "Removing Cal.com's branding means the Teams plan. On Meetrao your logo, your colours and your own domain are $30 a year for the account, not per user per month."],
-    ["Explicit about what it keeps", "It never asks for access to your calendar account. It reads a feed address you give it, keeps only busy start and end times, and the Privacy Policy says so in plain words."],
+    ["Explicit about what it keeps", "With a calendar feed it needs no access to your calendar account. It reads a feed address you give it, keeps only busy start and end times, and the Privacy Policy says so in plain words."],
   ],
   chooseThem: [
     "You need collective scheduling, routing or workflows",
@@ -194,11 +194,11 @@ export const CAL_COM: Comparison = {
   faq: [
     [
       "Is Cal.com not already free?",
-      "For an individual, yes, and generously so. This page does not argue that Meetrao is cheaper. It argues that it is smaller. If Cal.com's free plan suits you, it is an excellent choice and you should use it.",
+      "For an individual, yes, and generously so. Meetrao is not cheaper, only smaller. If Cal.com's free plan suits you, it is an excellent choice and you should use it.",
     ],
     [
       "What does Meetrao do that Cal.com does not?",
-      "Less. The honest answer is that Meetrao's advantage is scope, not capability: fewer screens, fewer decisions, and one way to do each thing. The one place it is cheaper is branding, where Cal.com asks for a per-user Teams plan and Meetrao asks $30 a year.",
+      "Less. Meetrao's advantage is scope: fewer screens, fewer decisions, and one way to do each thing. The one place it is cheaper is branding, where Cal.com asks for a per-user Teams plan and Meetrao asks $30 a year.",
     ],
     [
       "Will Meetrao add teams and payments?",
@@ -219,7 +219,7 @@ export const ACUITY: Comparison = {
   summary: [
     "Acuity Scheduling is a business tool for people who sell appointments. Intake forms, deposits, packages, memberships, gift certificates, client records and SMS reminders are the product, and if you run a clinic, a studio or a practice it is doing a job Meetrao does not attempt.",
     "It also has no free plan. Every tier is paid after a seven-day trial, and the entry tier connects one calendar. That is reasonable for a business billing clients through it, and it is the thing to know before you start comparing features.",
-    "Meetrao is a booking link. It checks your calendar feed for busy times, converts timezones, and emails both sides a calendar invite with your video link. If money never changes hands at the point of booking, most of what Acuity charges for is not a thing you need.",
+    "Meetrao is a booking link. It checks your calendar feed for busy times, converts timezones, and emails both sides a calendar invite with your video link. If money never changes hands at the point of booking, you do not need most of what Acuity charges for.",
   ],
   rows: [
     { feature: "Price", meetrao: "Free; Pro $30 a year", them: "Starter $20 per month, or $16 per month billed annually", edge: "meetrao" },
@@ -246,7 +246,7 @@ export const ACUITY: Comparison = {
     ["Client records", "Acuity keeps a real client file: history, forms, notes, packages remaining. Meetrao keeps a contact list assembled from who has booked, and nothing beyond that."],
   ],
   meetraoWins: [
-    ["There is a free plan at all", "Acuity's entry tier is $20 a month, or $16 a month billed annually, after a seven-day trial. Meetrao's booking product is free and stays free, which matters most to the people for whom a scheduling link is not a revenue line."],
+    ["There is a free plan at all", "Acuity's entry tier is $20 a month, or $16 a month billed annually, after a seven-day trial. Taking bookings with Meetrao is free, with no trial, which matters most to the people for whom a scheduling link is not a revenue line."],
     ["It is a link, not a system", "No client records to maintain, no forms to design, no packages to configure. Three screens and the link works, which is the right amount of tool when nobody is paying you at the point of booking."],
     ["A domain of your own, for $30 a year", "Acuity's help centre says you cannot point a domain you own at your scheduling page; the supported route is to embed the scheduler in a site you own, and the hosted page keeps an .as.me address. Meetrao serves your booking page from your own domain, for $30 a year."],
     ["It keeps busy times, never what your meetings are", "From your calendar feed Meetrao keeps only when you are busy. Titles, guests, descriptions and locations are not stored."],
@@ -272,7 +272,7 @@ export const ACUITY: Comparison = {
     ],
     [
       "Can Meetrao take deposits or payments like Acuity?",
-      "No, and it is not planned. Nothing in Meetrao collects money. If a booking needs a deposit or a card on file, Acuity is the right tool and this page is not going to argue otherwise.",
+      "No, and it is not planned. Nothing in Meetrao collects money. If a booking needs a deposit or a card on file, Acuity is the right tool.",
     ],
     [
       "I run a clinic. Can I use Meetrao?",
@@ -293,7 +293,7 @@ export const SAVVYCAL: Comparison = {
   summary: [
     "SavvyCal's idea is that the person you are sending the link to should not have to do the work. They overlay their own calendar on yours and pick a time that suits both, instead of reading a grid of your free slots. It is the nicest booking experience in this comparison and Meetrao does not have it.",
     "What SavvyCal does not have is a free plan. Basic is $12 per user per month, or $10 per user per month billed annually, and a custom domain means Premium at $20 per user per month, or $17 per user per month billed annually.",
-    "That is the trade this page is about. SavvyCal is a better experience for your guest. Meetrao is free, and its custom domain costs $30 a year for the whole account rather than per user per month.",
+    "SavvyCal is a better experience for your guest. Meetrao is free, and its custom domain costs $30 a year for the whole account rather than per user per month.",
   ],
   rows: [
     { feature: "Price", meetrao: "Free; Pro $30 a year", them: "Basic $12 per user per month, or $10 per user per month billed annually", edge: "meetrao" },
@@ -344,7 +344,7 @@ export const SAVVYCAL: Comparison = {
     ],
     [
       "Does Meetrao have the calendar overlay?",
-      "No. Your guest sees a list of your free times, converted to their timezone, and picks one. SavvyCal's overlay is better and this page is not going to pretend the difference does not exist.",
+      "No. Your guest sees a list of your free times, converted to their timezone, and picks one. SavvyCal's overlay is better.",
     ],
     [
       "Which is cheaper for a custom domain?",
@@ -364,7 +364,7 @@ export const TIDYCAL: Comparison = {
     "one charges for once you outgrow free.",
   summary: [
     "TidyCal is the closest thing to Meetrao in this comparison. Both have a real free plan, both are small, and both are a booking link rather than a system. TidyCal has more features on free than Meetrao does, including paid bookings.",
-    "Its lifetime deal is the part worth taking seriously: $29 once, not per month, for group bookings, automatic Zoom and Teams links, ten calendar connections and an AI booking assistant. That is good value by any reading and this page is not going to argue with it.",
+    "Its lifetime deal is $29 once, not per month, for group bookings, automatic Zoom and Teams links, ten calendar connections and an AI booking assistant. That is good value by any reading.",
     "The difference is what sits above free. TidyCal's custom domain is on Pro, at $12 per month or $99 per year. Meetrao's is $30 a year. If a domain of your own is the thing you want, that is the whole comparison.",
   ],
   rows: [
@@ -392,7 +392,7 @@ export const TIDYCAL: Comparison = {
   meetraoWins: [
     ["A domain of your own, for $30 a year", "TidyCal's custom domain is on Pro, at $12 per month, or $99 per year. Meetrao's is $30 a year, and that includes your own logo and colours on the booking page."],
     ["Branding without a subscription", "The lifetime plans reduce TidyCal's branding rather than removing it; removing it is Pro. Meetrao's Pro replaces the wordmark with your logo outright."],
-    ["No platform fee to think about", "Meetrao takes no cut of anything, because it never touches money. There is nothing to read in the terms about percentages."],
+    ["No platform fee to think about", "Meetrao takes no cut of anything, because it never touches money."],
     ["It keeps busy times, never what your meetings are", "From your calendar feed Meetrao keeps only when you are busy. Titles, guests, descriptions and locations are not stored, and the Privacy Policy says exactly what is."],
   ],
   chooseThem: [

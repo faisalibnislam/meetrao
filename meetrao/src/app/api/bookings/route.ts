@@ -38,7 +38,7 @@ const Body = z.object({
   username: z.string().min(1),
   slug: z.string().min(1),
   start: z.string().datetime(),
-  guestName: z.string().trim().min(1, "Adam needs to know who he is meeting."),
+  guestName: z.string().trim().min(1, "Enter your name so the host knows who they are meeting."),
   guestEmail: z.string().trim().email("Enter an email we can send the confirmation to."),
   guestNote: z.string().max(2000).optional().default(""),
   guestTimezone: z.string().optional(),

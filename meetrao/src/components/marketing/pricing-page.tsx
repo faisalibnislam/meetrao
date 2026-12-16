@@ -41,7 +41,7 @@ export function PricingPage() {
               {HEADLINE}
             </h1>
             <p className="m-0 text-[16px] leading-[1.6] text-pretty text-ink-2">
-              Taking bookings is free, and that is the whole booking product, not a sample of it. Pro adds
+              Taking bookings is free, and that is the whole booking product. Pro adds
               the parts a business needs: your own domain, your own branding, a team link, and the API.
               Business runs that across up to {BUSINESS_LIMITS.companies} companies.
             </p>

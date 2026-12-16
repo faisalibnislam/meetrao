@@ -43,7 +43,7 @@ export default function TermsPage() {
         <DocHeader
           eyebrow="Terms of Service"
           title="The agreement between you and Meetrao"
-          intro="Meetrao is a scheduling tool. You share one link, guests pick a time you are free, and each booking reaches both of you as a calendar invite. These terms say what you can expect from us and what we expect from you. They are written plainly on purpose."
+          intro="Meetrao is a scheduling tool. You share one link, guests pick a time you are free, and each booking reaches both of you as a calendar invite. These terms say what you can expect from us and what we expect from you."
           meta={[`Last updated ${UPDATED}`, `Operated by ${OPERATOR_NAME}, Alexandria, Virginia, USA`]}
         />
 
@@ -72,7 +72,7 @@ export default function TermsPage() {
         </p>
         <p>
           You can reach us at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>, or by post at{" "}
-          {POSTAL_ADDRESS}. Email is read by a person, usually within a few working days.
+          {POSTAL_ADDRESS}. Email is read by a person, usually within one working day.
         </p>
 
         <h2 id="t-account">2. Your account</h2>
@@ -156,7 +156,7 @@ export default function TermsPage() {
         <p>
           <strong>A free account is never billed automatically.</strong> A paid plan begins only when you choose
           it and complete a payment, and it ends when you cancel. If you cancel, the plan runs to the end of the
-          period you have already paid for and then the account returns to Free, your bookings, your link and
+          period you have already paid for and then the account returns to Free. Your bookings, your link and
           your data stay where they are. The people in a company you own keep their own Meetrao accounts.
         </p>
         <p>
@@ -173,7 +173,7 @@ export default function TermsPage() {
         <h2 id="t-ip">6. Who owns what</h2>
         <p>
           You own your content: your profile, your meeting descriptions, your availability, and the booking
-          records that belong to you. You give us only the permission we need to run the service, to store that
+          records that belong to you. You give us only the permission we need to run the service: to store that
           content, show it on your booking page, and send it in the emails Meetrao sends on your behalf.
         </p>
         <p>
@@ -214,7 +214,7 @@ export default function TermsPage() {
           your calendar settings, or an email that does not arrive.
         </p>
         <p>
-          A scheduling tool sits in the middle of arrangements that matter to you. Check anything important.
+          Check anything important yourself.
         </p>
 
         <h2 id="t-cap">9. Limit of liability</h2>
@@ -226,8 +226,7 @@ export default function TermsPage() {
         <p>
           Where we are liable despite the above, our total liability to you for all claims taken together is
           limited to whichever is greater of: the fees you paid us in the twelve months before the event giving
-          rise to the claim, or US$50. While Meetrao is free, that figure is US$50, stated as a real number
-          rather than left blank, because a cap that resolves to nothing is not a cap.
+          rise to the claim, or US$50. While Meetrao is free, that figure is US$50.
         </p>
         <p>
           Nothing in these terms limits liability that cannot be limited by law, including for fraud, or for

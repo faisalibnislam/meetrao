@@ -215,7 +215,7 @@ import Testing
         #expect(summary.perDay.count == 7 + 14)
         #expect(summary.perDay.filter(\.future).count == 13)
         #expect(summary.flags.map(\.kind) == [.cancellations, .noLinks])
-        #expect(summary.flags.last?.detail == "No meeting is switched on, so /bo answers nothing.")
+        #expect(summary.flags.last?.detail == "No meeting is switched on, so /bo has nothing to book.")
     }
 
     @Test func hoursReadAsTheWebWritesThem() {

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 const FAQ: [string, string][] = [
   [
     "Can a scheduling app read my meeting titles?",
-    "It depends on what you gave it, not on the app's marketing. A tool holding only calendar.freebusy receives intervals: busy from 10:00 to 10:30, and nothing else. A tool holding calendar.events or calendar.readonly can read the title, the description, the guest list and the attachments of every event in that calendar. A tool given a calendar feed address receives the whole feed, and what matters is what it keeps.",
+    "It depends on what access you gave it. A tool holding only calendar.freebusy receives intervals: busy from 10:00 to 10:30, and nothing else. A tool holding calendar.events or calendar.readonly can read the title, the description, the guest list and the attachments of every event in that calendar. A tool given a calendar feed address receives the whole feed, and what matters is what it keeps.",
   ],
   [
     "What does Meetrao ask for?",
@@ -106,7 +106,7 @@ export default function CalendarPrivacyPage() {
           <h2>Two permissions, and the gap between them</h2>
           <p>
             Google Calendar exposes scheduling-relevant data through separate OAuth scopes. The two
-            that matter here are not variations of the same thing.
+            that matter here work very differently.
           </p>
           <p>
             <strong>calendar.freebusy</strong> returns intervals. For a given calendar and a given
@@ -122,8 +122,7 @@ export default function CalendarPrivacyPage() {
             the scopes that let an app list everything already in it.
           </p>
           <p>
-            The gap between those two is the whole question, and the consent screen is where it is
-            stated. &ldquo;See when you are busy or free&rdquo; is the first. &ldquo;See, edit,
+            The consent screen tells you which one an app is asking for. &ldquo;See when you are busy or free&rdquo; is the first. &ldquo;See, edit,
             share and permanently delete all the calendars you can access&rdquo; is the second.
           </p>
 
@@ -204,7 +203,7 @@ export default function CalendarPrivacyPage() {
             <li>Who else receives it, and is that list separate from the general list of subprocessors?</li>
           </ul>
           <p>
-            The last one catches more than it looks like it should. A policy often has one list of
+            The last question matters more than it looks. A policy often has one list of
             everybody who helps run the service and no separate answer to the narrower question of
             who receives calendar data specifically, and those are different lists.
           </p>

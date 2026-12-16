@@ -268,7 +268,7 @@ export function DeveloperPanel({
         open={dialog === "hook"}
         onClose={() => setDialog(null)}
         title="Add an endpoint"
-        subtitle="https only, the payload carries a guest's name and address."
+        subtitle="https only: the payload carries a guest's name and address."
         primary={{
           label: "Add",
           busy,

@@ -83,7 +83,7 @@ private struct FinishOnWebView: View {
         ContentUnavailableView {
             Label("Finish setting up", systemImage: "checklist")
         } description: {
-            Text("Choose your booking link and your first meeting on meetrao.com. Then come back here, and everything will be waiting.")
+            Text("Choose your booking link and your first meeting on meetrao.com, then come back here.")
         } actions: {
             Button("Continue on meetrao.com") { openURL(Links.site("onboarding/1")) }
                 .buttonStyle(.borderedProminent)
