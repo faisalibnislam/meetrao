@@ -401,6 +401,10 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
   today's facts. "Never asks for access to your Google calendar" now scoped to the calendar feed, since connecting
   Google Calendar is optional. Design `Meetrao Terms.dc.html` §5 (still beta + Stripe) replaced with the live §5, and
   the design Help FAQ updated, in both `project/` copies.
+- 2026-12-16: Released the copy pass (PR #79, squash-merged as 4250567). Convex prod (`avid-dotterel-109`) deployed
+  first from the branch (prod's function list matched `main` beforehand, so only string changes shipped), then the
+  merge; Vercel production deploy succeeded and the new wording is live on meetrao.com. iOS changes are in the repo
+  only (no iOS release process yet).
 - 2026-11-29: Google Calendar back as an optional, allow-listed connection (`GOOGLE_CALENDAR_PUBLIC` /
   `GOOGLE_CALENDAR_ALLOWLIST` on Convex, enforced in `beginConnect` and `completeConnect`), with scopes narrowed
   to `calendar.events.owned` + `calendar.freebusy` + `userinfo.email`. Busy times merge Google, the feed and
