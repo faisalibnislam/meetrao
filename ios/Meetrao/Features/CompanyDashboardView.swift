@@ -76,7 +76,7 @@ private struct DashboardContent: View {
         DashboardSection("Up next") {
             if summary.upNext.isEmpty {
                 EmptyCard(title: "Nothing booked",
-                          text: "When somebody books one of this company's links it appears here, whoever it belongs to.")
+                          text: "Bookings on any of this company's links appear here, whoever the link belongs to.")
             } else {
                 DashboardCard(padding: 0) {
                     VStack(spacing: 0) {

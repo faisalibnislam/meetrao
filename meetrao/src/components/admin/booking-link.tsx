@@ -293,7 +293,7 @@ export function BookingLinkPanel({
         <span className="text-[13.5px] leading-[1.55] text-pretty text-ink-2">
           {bookingLink(username)} stops working and is held back, so neither {name} nor anyone else can register
           it again. They are moved to a neutral placeholder and can pick a new link themselves from Settings.
-          This does not suspend the account or cancel any bookings, suspend it separately if the page should go
+          This does not suspend the account or cancel any bookings. Suspend it separately if the page should go
           dark.
         </span>
       </Modal>

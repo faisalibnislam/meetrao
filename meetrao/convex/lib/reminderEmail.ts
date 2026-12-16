@@ -142,7 +142,7 @@ export function renderReminder(input: ReminderInput): Rendered {
       escapeHtml(
         input.to === "host"
           ? `${input.otherParty} is expecting you ${phrase}.`
-          : `${input.otherParty} is expecting you ${phrase}. Nothing to do. This is just a nudge.`,
+          : `${input.otherParty} is expecting you ${phrase}. This is a reminder. You don't need to do anything.`,
       ),
     )
     .split("{{details}}")

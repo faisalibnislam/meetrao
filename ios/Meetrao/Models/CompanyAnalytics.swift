@@ -222,7 +222,7 @@ nonisolated struct CompanySummary: Equatable, Sendable {
         var flags: [Flag] = []
         for m in load {
             if m.member.activeLinks == 0 {
-                flags.append(Flag(kind: .noLinks, who: m.member.name, detail: "No meeting is switched on, so /\(m.member.handle) answers nothing."))
+                flags.append(Flag(kind: .noLinks, who: m.member.name, detail: "No meeting is switched on, so /\(m.member.handle) has nothing to book."))
             } else if m.upcoming == 0 && m.held == 0 {
                 flags.append(Flag(kind: .idle, who: m.member.name, detail: "Nothing booked, and nothing in the last \(data.days) days."))
             } else if m.upcoming == 0 {

@@ -73,7 +73,7 @@ export default function LandingPage() {
               <div className="flex min-w-0 max-w-[640px] flex-col gap-[11px]">
                 <Kicker tone="dark">How it works</Kicker>
                 <h2 className="m-0 font-serif text-[clamp(30px,4.2vw,50px)] leading-[1.03] font-normal tracking-[-0.02em] text-balance text-ink">
-                  One link. One booking. Zero back-and-forth.
+                  One link, and no back-and-forth.
                 </h2>
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function LandingPage() {
             <div className="flex max-w-[620px] flex-col gap-[11px]">
               <Kicker tone="dark">FAQ</Kicker>
               <h2 className="m-0 font-serif text-[clamp(28px,3.8vw,44px)] leading-[1.04] font-normal tracking-[-0.02em] text-ink">
-                Questions people actually ask.
+                Questions people ask.
               </h2>
             </div>
           </Reveal>

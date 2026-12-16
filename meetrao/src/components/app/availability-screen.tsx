@@ -247,7 +247,7 @@ export function AvailabilityScreen({
           />
         </div>
         <p className="m-0 min-w-[200px] flex-1 text-[12.5px] leading-[1.5] text-pretty text-ink-3">
-          One timezone for every schedule, guests always see these hours converted into their own.
+          One timezone for every schedule. Guests see these hours in their own timezone.
         </p>
       </div>
 
@@ -510,7 +510,7 @@ export function AvailabilityScreen({
         open={dialog?.kind === "delete"}
         onClose={() => setDialog(null)}
         title="Delete this schedule?"
-        subtitle="The hours go; the meetings do not."
+        subtitle="Only the hours are deleted. Its meetings stay."
         primary={{ label: "Delete schedule", onClick: runDialog, variant: "danger", busy }}
         secondary={{ label: "Keep it", onClick: () => setDialog(null) }}
       >

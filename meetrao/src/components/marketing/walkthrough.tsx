@@ -306,7 +306,7 @@ export function Walkthrough({ today }: { today: string }) {
                           <span className="text-[12px] text-ink-3">
                             {openDays === 0
                               ? "No days selected: your link would show no times at all."
-                              : `${openDays} ${openDays === 1 ? "day" : "days"} a week. Tick a day off and watch it grey out. It is live.`}
+                              : `${openDays} ${openDays === 1 ? "day" : "days"} a week. Tick a day off and watch it grey out.`}
                           </span>
                         </div>
                       ) : null}

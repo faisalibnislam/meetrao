@@ -308,7 +308,7 @@ export function summarise(
       flags.push({
         kind: "no-links",
         who: m.name,
-        detail: `No meeting is switched on, so /${m.handle} answers nothing.`,
+        detail: `No meeting is switched on, so /${m.handle} has nothing to book.`,
       });
     } else if (m.upcoming === 0 && m.held === 0) {
       flags.push({ kind: "idle", who: m.name, detail: `Nothing booked, and nothing in the last ${days} days.` });

@@ -31,7 +31,7 @@ export const metadata: Metadata = {
      brand is not in the string. */
   title: "Free Calendly, Cal.com and Acuity alternatives",
   description:
-    "Honest comparisons with the schedulers people leave, including where each of them is still " +
+    "Comparisons with the schedulers people leave, including where each of them is still " +
     "the better choice. Free to take bookings, $30 a year for Pro.",
   alternates: { canonical: "/alternatives" },
   openGraph: {
@@ -61,12 +61,11 @@ export default function AlternativesPage() {
           <div className="flex max-w-[760px] flex-col gap-[14px]">
             <Kicker tone="dark">Alternatives</Kicker>
             <h1 className="m-0 font-serif text-[clamp(32px,4.6vw,54px)] leading-[1.03] font-normal tracking-[-0.02em] text-balance text-ink">
-              An honest look at the schedulers people leave
+              How Meetrao compares with the schedulers people leave
             </h1>
             <p className="m-0 text-[16px] leading-[1.6] text-pretty text-ink-2">
-              Each comparison below says where the other tool is better, first,
-              before it says anything else. Meetrao is smaller than most of
-              them. That is the argument, not a thing to admit at the end.
+              Each comparison below starts with where the other tool is better.
+              Meetrao is smaller than most of them, on purpose.
             </p>
           </div>
 
@@ -100,8 +99,8 @@ export default function AlternativesPage() {
             What Meetrao does not do
           </h2>
           <p className="mt-[10px] mb-[22px] max-w-[640px] text-[14px] leading-[1.6] text-pretty text-ink-2">
-            True of every comparison on this page, and worth knowing before you
-            move rather than after.
+            These apply to every comparison on this page. Worth knowing before
+            you switch.
           </p>
           <div className="grid max-w-[900px] grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-[14px]">
             {LIMITS.map(([title, body]) => (

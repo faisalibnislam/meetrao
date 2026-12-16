@@ -157,7 +157,7 @@ export function CompanyDashboard({ data, timezone }: { data: CompanyDashboard; t
         {data.upNext.length === 0 ? (
           <EmptyState
             title="Nothing booked"
-            text="When somebody books one of this company's links it appears here, whoever it belongs to."
+            text="Bookings on any of this company's links appear here, whoever the link belongs to."
           />
         ) : (
           <TableCard>

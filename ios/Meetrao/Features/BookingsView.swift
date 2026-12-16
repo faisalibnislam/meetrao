@@ -270,7 +270,7 @@ struct MoveBookingView: View {
                     DatePicker("New time", selection: $when, in: Date.now..., displayedComponents: [.date, .hourAndMinute])
                         .datePickerStyle(.graphical)
                 } footer: {
-                    Text("In your timezone, \(timeZone.identifier.replacingOccurrences(of: "_", with: " ")). Your usual hours aren't checked, as when you schedule a meeting yourself; another booking at that time still is.")
+                    Text("In your timezone, \(timeZone.identifier.replacingOccurrences(of: "_", with: " ")). Your usual hours aren't checked, as when you schedule a meeting yourself, but another booking at that time is.")
                 }
                 Section {
                     LabeledContent("From", value: "\(Format.day(booking.startsAt, in: timeZone)), \(Format.time(booking.startsAt, in: timeZone))")

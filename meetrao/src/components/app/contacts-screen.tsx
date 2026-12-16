@@ -405,7 +405,7 @@ export function ContactsScreen({
         open={editing !== null}
         onClose={() => setEditing(null)}
         title={editing?.id ? "Edit contact" : "Add contact"}
-        subtitle={editing?.id ? undefined : "Email is how a contact is recognised, an address you already have updates that person."}
+        subtitle={editing?.id ? undefined : "Contacts are matched by email, so an address you already have updates that person."}
         primary={{ label: editing?.id ? "Save" : "Add contact", onClick: save, busy }}
         secondary={{ label: "Cancel", onClick: () => setEditing(null) }}
         wide

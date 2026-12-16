@@ -167,7 +167,7 @@ export function TeamPanel({
               </div>
             ) : (
               <Callout tone="amber" title="No meeting points here yet">
-                Pick one below and its link becomes a team link, the same meeting, answered by whoever is
+                Pick one below and its link becomes a team link: the same meeting, answered by whoever is
                 free.
               </Callout>
             )}

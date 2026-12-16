@@ -59,7 +59,7 @@ const STEPS: [string, string][] = [
 
 const KEEPS: string[] = [
   "Your meetrao.com meeting links keep working, so anything already shared is safe.",
-  "Search engines are told your domain is the real address, which is the point of having one.",
+  "Search engines are told your domain is the real address.",
   "Confirmation links in guest emails are served on your domain too, not just the booking page.",
   "Remove releases the domain at once, and your meetrao.com links carry on.",
 ];
@@ -256,7 +256,7 @@ export default function CustomDomainPage() {
             <Link href="/vs/cal-com">Cal.com</Link> is the one that does not fit a cell. Its
             Organizations plan gives a company subdomain of cal.com rather than a domain of your
             own, and it is the only product here you can self-host, in which case it runs on any
-            domain you like and this comparison stops meaning anything.
+            domain you like and this comparison does not apply.
           </p>
         </div>
       </section>

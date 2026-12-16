@@ -44,7 +44,7 @@ export const CONSULTANTS: Audience = {
   description:
     "A short discovery call and a long working session need different links. Both are free on " +
     "Meetrao, with buffers and a notice period that protect the day.",
-  heading: "Two meeting types, not one, and neither of them costs anything",
+  heading: "Two meeting types, and neither of them costs anything",
   intro: [
     "Consulting work starts with a twenty-minute call to find out whether there is work, and continues with ninety-minute sessions that need preparing for. Those are two different things to book and most free plans let you publish one of them.",
     "Meetrao has no limit on meeting types. A short intro, a scoping call, a monthly review and a workshop can each have their own link, their own duration and their own description, on the free account.",
@@ -70,7 +70,7 @@ export const CONSULTANTS: Audience = {
   cannot: [
     [
       "It cannot take a deposit",
-      "Nothing in Meetrao collects money, so a paid consultation has to be invoiced separately. If taking payment at the point of booking is how you work, this is the wrong tool and it is better to know now.",
+      "Nothing in Meetrao collects money, so a paid consultation has to be invoiced separately. If taking payment at the point of booking is how you work, this is the wrong tool.",
     ],
     [
       "It reads one calendar feed",
@@ -85,7 +85,7 @@ export const CONSULTANTS: Audience = {
   faq: [
     [
       "How many meeting types can I publish on the free plan?",
-      "As many as you want. There is no cap, and no plan that raises one, because the limit does not exist.",
+      "As many as you want. There is no cap on any plan.",
     ],
     [
       "Can clients book a paid consultation?",
@@ -106,8 +106,8 @@ export const COACHES: Audience = {
     "before each one. Free to take bookings, $30 a year for groups.",
   heading: "One-to-one sessions, group calls, and two reminders before each",
   intro: [
-    "Coaching is mostly the same hour repeating, with a cohort call in the middle of it and a stretch of leave twice a year. The scheduling part is not complicated; what it has to do is stop people forgetting.",
-    "Meetrao sends a reminder the day before and another an hour before, on every booking, free. Pro adds sessions several guests share, which is the thing a group call actually needs.",
+    "Coaching is mostly the same hour repeating, with a cohort call in the middle of it and a stretch of leave twice a year. The scheduling is not complicated. Mostly it has to stop people forgetting.",
+    "Meetrao sends a reminder the day before and another an hour before, on every booking, free. Pro adds sessions several guests share, which is what a group call needs.",
   ],
   does: [
     [
@@ -116,10 +116,10 @@ export const COACHES: Audience = {
     ],
     [
       "Two reminders, on every booking",
-      "The day before and an hour before, by email, to your guest and to you. Pro lets you choose when both land. There is no setting to forget to turn on, because it is on.",
+      "The day before and an hour before, by email, to your guest and to you. Pro lets you choose when both land. They are on from the start, with nothing to switch on.",
     ],
     [
-      "Time off that actually blocks",
+      "Time off that blocks bookings",
       "A date range marked off disappears from every meeting type at once, so a week away does not mean editing each link, and does not mean a client booking into it.",
     ],
     [
@@ -153,7 +153,7 @@ export const COACHES: Audience = {
     ],
     [
       "What stops no-shows?",
-      "Two reminders by email, one the day before and one an hour before, on every booking including the free plan. No SMS, which is the honest limit.",
+      "Two reminders by email, one the day before and one an hour before, on every booking including the free plan. There are no SMS reminders.",
     ],
   ],
 };
@@ -164,7 +164,7 @@ export const FREELANCERS: Audience = {
   description:
     "Your booking page on meet.yourname.com with your logo and your colours, for $30 a year. " +
     "Taking bookings is free, and there is no card to put on file.",
-  heading: "A booking link that looks like your business, not like a tool you rented",
+  heading: "A booking link that looks like your business",
   intro: [
     "Working alone means your link goes in proposals, in email signatures and at the end of pitches, and it is read by people deciding whether you are a going concern. Most scheduling links tell them which product you signed up for.",
     "Meetrao's booking product is free. For $30 a year the page carries your domain, your logo and your colours, and stops mentioning Meetrao at all.",
@@ -226,7 +226,7 @@ export const AGENCIES: Audience = {
     "Priced per account at $30 a year, not per seat.",
   heading: "One link several people answer, priced per account",
   intro: [
-    "An agency's problem is not a calendar, it is which calendar. A prospect should not have to know who handles new business this week, and a team should not be forwarding emails to find out who is free.",
+    "For an agency the question is whose calendar. A prospect should not have to know who handles new business this week, and a team should not be forwarding emails to find out who is free.",
     "A Meetrao team link goes to whoever is free and least recently booked. It is part of Pro, at $30 a year for the account, which is the number to hold next to anything quoted per user per month.",
   ],
   does: [

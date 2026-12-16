@@ -159,7 +159,7 @@ export function ScheduleForm({
         </div>
 
         <Callout tone="info">
-          Your availability does not apply here. You have already decided you are free. A clash with an
+          Your availability does not apply here, because you chose the time. A clash with an
           existing booking is still refused.
         </Callout>
       </section>

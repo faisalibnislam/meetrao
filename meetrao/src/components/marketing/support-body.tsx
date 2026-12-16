@@ -75,7 +75,7 @@ export function SupportBody({
           <div className="flex flex-col gap-[12px] rounded-[12px] border border-line bg-surface px-[18px] py-[17px]">
             <Eyebrow>Faster than writing</Eyebrow>
             <p className="m-0 text-[13px] leading-[1.55] text-ink-2">
-              Most questions are already answered. These come up most often:
+              These questions come up most often, and the Help Centre answers them:
             </p>
             <div className="flex flex-col gap-[2px]">
               {SHORTCUTS.map(([href, label]) => (
@@ -110,7 +110,7 @@ export function SupportBody({
                   {SUPPORT_EMAIL}
                 </a>
                 <span className="text-[12.5px] leading-[1.5] text-ink-3">
-                  Or just reply to any Meetrao email.
+                  Or reply to any Meetrao email.
                 </span>
               </div>
             </div>

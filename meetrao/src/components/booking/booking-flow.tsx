@@ -377,7 +377,7 @@ export function BookingFlow(props: FlowProps) {
               Move this meeting?
             </h1>
             <p className="m-0 text-[13.5px] leading-[1.55] text-ink-2">
-              {firstName(props.hostName)} is told, your calendar invite is updated, and the call link stays
+              We&apos;ll tell {firstName(props.hostName)} and update your calendar invite. The call link stays
               the same.
             </p>
           </div>
@@ -517,7 +517,7 @@ export function BookingFlow(props: FlowProps) {
             <Field
               label="Full name"
               htmlFor="guest-name"
-              error={touched && !guestName.trim() ? `${firstName(props.hostName)} needs to know who he is meeting.` : undefined}
+              error={touched && !guestName.trim() ? `Enter your name so ${firstName(props.hostName)} knows who they are meeting.` : undefined}
             >
               <Input
                 id="guest-name"
@@ -573,7 +573,7 @@ export function BookingFlow(props: FlowProps) {
                     )
                   }
                   htmlFor={`q-${q.id}`}
-                  error={missing ? "This one is needed before you can book." : undefined}
+                  error={missing ? "Answer this to book." : undefined}
                 >
                   {q.kind === "long" ? (
                     <Textarea

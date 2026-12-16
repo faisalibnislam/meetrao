@@ -40,7 +40,7 @@ export const FAQS: [string, string, string][] = [
   [
     "forever",
     "Will the free plan stay free?",
-    'We cannot honestly promise "forever", and the Terms say so rather than burying it. What we do commit to: a free account is never billed automatically. A paid plan begins only when you choose it, and if you cancel it runs to the end of the period you paid for.',
+    'We cannot promise "forever", and the Terms say so. What we do commit to: a free account is never billed automatically. A paid plan begins only when you choose it, and if you cancel it runs to the end of the period you paid for.',
   ],
   [
     "account",
@@ -90,7 +90,7 @@ export const FAQS: [string, string, string][] = [
   [
     "who",
     "Who is Meetrao for?",
-    "Anyone whose work starts with a conversation, freelancers, consultants, agencies, sales teams, coaches and remote teams.",
+    "Anyone whose work starts with a conversation: freelancers, consultants, agencies, sales teams, coaches and remote teams.",
   ],
   [
     "compare",
