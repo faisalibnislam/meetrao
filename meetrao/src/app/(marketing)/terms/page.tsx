@@ -72,7 +72,7 @@ export default function TermsPage() {
         </p>
         <p>
           You can reach us at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>, or by post at{" "}
-          {POSTAL_ADDRESS}. Email is read by a person, usually within a few working days.
+          {POSTAL_ADDRESS}. Email is read by a person, usually within one working day.
         </p>
 
         <h2 id="t-account">2. Your account</h2>

@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { cx } from "@/lib/cx";
 import { JsonLd } from "@/components/seo/json-ld";
 import { articleLd, breadcrumbLd, faqLd, graph } from "@/lib/seo";
+import { BUSINESS_MONTHLY, BUSINESS_YEARLY, PRO_MONTHLY, PRO_YEARLY } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Help Centre: how scheduling works",
@@ -248,7 +249,7 @@ const FAQS: [string, string][] = [
   ],
   [
     "What does it cost?",
-    "Nothing while Meetrao is in beta. If paid plans arrive we will email you first, and you would have to opt in. A free account is never billed automatically.",
+    `Taking bookings is free, with no card. Pro is ${PRO_YEARLY} or ${PRO_MONTHLY} and Business is ${BUSINESS_YEARLY} or ${BUSINESS_MONTHLY}; either begins only when you choose it and pay. A free account is never billed automatically.`,
   ],
   [
     "How do I get my data out?",

@@ -176,7 +176,7 @@ export const CAL_COM: Comparison = {
     ["Less to set up", "Paste your calendar feed, describe one meeting, tick your hours. Three screens and the link works."],
     ["One obvious way to do each thing", "There is one weekly schedule, one meeting location and one calendar. Fewer choices is the feature, and it is the wrong feature for some people."],
     ["Your own branding without a per-seat plan", "Removing Cal.com's branding means the Teams plan. On Meetrao your logo, your colours and your own domain are $30 a year for the account, not per user per month."],
-    ["Explicit about what it keeps", "It never asks for access to your calendar account. It reads a feed address you give it, keeps only busy start and end times, and the Privacy Policy says so in plain words."],
+    ["Explicit about what it keeps", "With a calendar feed it needs no access to your calendar account. It reads a feed address you give it, keeps only busy start and end times, and the Privacy Policy says so in plain words."],
   ],
   chooseThem: [
     "You need collective scheduling, routing or workflows",
@@ -246,7 +246,7 @@ export const ACUITY: Comparison = {
     ["Client records", "Acuity keeps a real client file: history, forms, notes, packages remaining. Meetrao keeps a contact list assembled from who has booked, and nothing beyond that."],
   ],
   meetraoWins: [
-    ["There is a free plan at all", "Acuity's entry tier is $20 a month, or $16 a month billed annually, after a seven-day trial. Meetrao's booking product is free and stays free, which matters most to the people for whom a scheduling link is not a revenue line."],
+    ["There is a free plan at all", "Acuity's entry tier is $20 a month, or $16 a month billed annually, after a seven-day trial. Taking bookings with Meetrao is free, with no trial, which matters most to the people for whom a scheduling link is not a revenue line."],
     ["It is a link, not a system", "No client records to maintain, no forms to design, no packages to configure. Three screens and the link works, which is the right amount of tool when nobody is paying you at the point of booking."],
     ["A domain of your own, for $30 a year", "Acuity's help centre says you cannot point a domain you own at your scheduling page; the supported route is to embed the scheduler in a site you own, and the hosted page keeps an .as.me address. Meetrao serves your booking page from your own domain, for $30 a year."],
     ["It keeps busy times, never what your meetings are", "From your calendar feed Meetrao keeps only when you are busy. Titles, guests, descriptions and locations are not stored."],

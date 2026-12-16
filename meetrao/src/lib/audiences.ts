@@ -180,7 +180,7 @@ export const FREELANCERS: Audience = {
     ],
     [
       "No card on file for the free account",
-      "Taking bookings costs nothing and keeps costing nothing. Nothing expires, nothing counts down, and there is no subscription to remember to cancel between contracts.",
+      "Taking bookings is free on every plan. Nothing expires, nothing counts down, and there is no subscription to remember to cancel between contracts.",
     ],
     [
       "An embed for the site you already have",

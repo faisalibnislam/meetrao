@@ -321,14 +321,7 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
 
 ## 10. Next steps / open work
 
-- **Copy facts to settle (found in the 2026-12-16 copy pass, wording left as it was):**
-  - Help FAQ "What does it cost?" says "Nothing while Meetrao is in beta. If paid plans arrive…", and `src/lib/seo.ts`
-    JSON-LD says "If paid plans are ever introduced…", but Terms §5 and /pricing describe Pro and Business as live.
-  - Support promises a reply "within one working day"; Terms §1 says email is read "usually within a few working days".
-  - `src/lib/comparisons.ts` (Acuity: "free and stays free") and `src/lib/audiences.ts` ("keeps costing nothing") read
-    as forever-promises, which the FAQ says Meetrao cannot make.
-  - `src/lib/faq.ts` and `src/lib/pricing.ts` say Meetrao "never asks for access to your Google account's calendar";
-    onboarding now offers Connect Google Calendar (allow-listed).
+- **Copy, legal read wanted (2026-12-16 copy pass):**
   - Legal read wanted on three plainer sentences: Privacy (Google Analytics "No thanks" sentence), Privacy (California
     opt-out split into two sentences), Terms §8 ("Check anything important yourself.").
 
@@ -401,7 +394,13 @@ Read `meetrao/README.md` ("Decisions worth knowing"), `meetrao/AGENTS.md` (Next.
   (~135 strings; voice kept; facts, prices, limits, SEO keywords unchanged). Mirrored into `project/` and
   `project/design_handoff_meetrao/` `.dc.html` and email files where the same sentence exists (40 changes); 4 design
   sentences had drifted from the app and were left. Also fixed the booking API's hard-coded "Adam needs to know who
-  he is meeting." validation message. Open fact questions it found are in section 10. Branch `claude/humanize-copy`.
+  he is meeting." validation message. Branch `claude/humanize-copy`.
+- 2026-12-16: Settled four copy contradictions the pass found. Help FAQ and JSON-LD no longer say "free during
+  beta, paid plans may follow" (Pro and Business are live; Help uses the `pricing.ts` constants). Terms §1 reply time
+  now "usually within one working day", matching Support. "Free and stays free" / "keeps costing nothing" reworded to
+  today's facts. "Never asks for access to your Google calendar" now scoped to the calendar feed, since connecting
+  Google Calendar is optional. Design `Meetrao Terms.dc.html` §5 (still beta + Stripe) replaced with the live §5, and
+  the design Help FAQ updated, in both `project/` copies.
 - 2026-11-29: Google Calendar back as an optional, allow-listed connection (`GOOGLE_CALENDAR_PUBLIC` /
   `GOOGLE_CALENDAR_ALLOWLIST` on Convex, enforced in `beginConnect` and `completeConnect`), with scopes narrowed
   to `calendar.events.owned` + `calendar.freebusy` + `userinfo.email`. Busy times merge Google, the feed and

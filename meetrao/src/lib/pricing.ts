@@ -225,7 +225,7 @@ export const PRICING_FAQ: readonly (readonly [string, string, string])[] = [
   [
     "data",
     "Am I the product?",
-    "No. Meetrao does not sell data, does not run ads, and does not share your calendar with anyone. From your calendar feed it keeps only busy start and end times, never event titles, descriptions, attendees or locations, and it never asks for access to your Google account's calendar. Removing the feed in Settings deletes the address and the busy times kept from it.",
+    "No. Meetrao does not sell data, does not run ads, and does not share your calendar with anyone. From your calendar feed it keeps only busy start and end times, never event titles, descriptions, attendees or locations, and a feed needs no access to your Google account. Connecting Google Calendar is optional. Removing the feed in Settings deletes the address and the busy times kept from it.",
   ],
   [
     "limits",
